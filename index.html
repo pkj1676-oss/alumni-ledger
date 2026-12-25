@@ -90,7 +90,13 @@ const SUPABASE_URL = 'https://udtxgpvadfamjjvlznli.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkdHhncHZhZGZhbWpqdmx6bmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzYzOTgsImV4cCI6MjExMzUxMjM5OH0.-QHY5At3KELFtnr6SGpEdMX5vto0LxLZ4Re8dhTXepk';
 const MONTHLY_DUES = 50000;
 const MEMBER_COUNT = 7;
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  global: {
+    headers: {
+      apikey: SUPABASE_ANON_KEY
+    }
+  }
+});
 let members = [], ledger = [], dues = [];
 
 const $ = id => document.getElementById(id);
