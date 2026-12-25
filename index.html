@@ -89,7 +89,7 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
 const SUPABASE_URL = 'https://udtxgpvadfamjjvlznli.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkdHhncHZhZGZhbWpqdmx6bmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzYzOTgsImV4cCI6MjExMzUxMjM5OH0.-QHY5At3KELFtnr6SGpEdMX5vto0LxLZ4Re8dhTXepk';
 const MONTHLY_DUES = 50000;
-const MEMBER_COUNT = 7;
+const MEMBER_COUNT = 8;
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   global: {
     headers: {
@@ -188,14 +188,70 @@ function renderStats(){
     return `<div class="bar-row"><div class="row"><span>${i+1}월</span><strong>${won(sum)} <span class="label">/ ${won(target)}</span></strong></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
   }).join('');
 }
-$('statsYear').addEventListener('change',renderStats);
-async function submitPayment(){
-  const memberId=Number($('payMember').value),amount=Number($('payAmount').value),txDate=$('payDate').value;
-  const member=members.find(m=>Number(m.id)===memberId);
-  if(!memberId||!Number.isFinite(amount)||amount<=0||!txDate){toast('계원, 입금 금액, 날짜를 확인해 주세요.');return}
-  if(!confirm(`${member?.name||'선택한 계원'} / ${won(amount)} / ${txDate}\n정산을 실행할까요?`))return;
-  $('payBtn').disabled=true;
-  try{
+// CSV 입금자명에서 계원 이름만 추출하는 함수 (예: "양진석(23년회비)" -> "양진석")
+function extractMemberName(rawName) {
+  if (!rawName) return null;
+  const trimmed = String(rawName).trim();
+  if (trimmed.startsWith('이자')) return null; // 이자세금 등 시스템 입금 제외
+  const match = trimmed.match(/^([가-힣]{2,4})/);
+  return match ? match[1] : null;
+}
+
+// BOM(\uFEFF) 제거 및 CSV 파싱 함수
+function parseKBCsv(text) {
+  const cleanText = text.replace(/^\uFEFF/, '');
+  const lines = cleanText.split(/\r?\n/).filter(line => line.trim() !== '');
+  if (lines.length < 2) return [];
+
+  const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(',').map(c => c.replace(/"/g, '').trim());
+    if (cols.length < headers.length) continue;
+    const row = {};
+    headers.forEach((h, idx) => { row[h] = cols[idx]; });
+    rows.push(row);
+  }
+  return rows;
+}
+
+$('csvFile').addEventListener('change', async event => {
+  const file = event.target.files?.[0];
+  if (!file) { $('csvPreview').textContent = '선택된 파일이 없습니다.'; return; }
+  try {
+    const text = await file.text();
+    const rows = parseKBCsv(text);
+    const deposits = [];
+    const memberSet = new Set();
+
+    rows.forEach(r => {
+      const amt = Number(String(r['입금액'] || '0').replace(/[^0-9]/g, ''));
+      if (amt > 0) {
+        const name = extractMemberName(r['보낸분/받는분']);
+        if (name) {
+          memberSet.add(name);
+          deposits.push({ date: r['거래일시'], name, rawName: r['보낸분/받는분'], amount: amt });
+        }
+      }
+    });
+
+    const memberList = Array.from(memberSet);
+    const previewLines = deposits.slice(0, 8).map(d => `${d.date} | ${d.name} | +${won(d.amount)}`).join('\n');
+
+    $('csvPreview').innerHTML = `
+      <div class="hint"><b>${escapeHtml(file.name)}</b> · 전체 ${rows.length}행 중 입금 ${deposits.length}건 감지</div>
+      <div class="notice" style="margin-bottom:8px;">
+        <b>추출된 계원 (${memberList.length}명):</b> ${escapeHtml(memberList.join(', '))}
+      </div>
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#F8FAFC;padding:10px;border-radius:8px">${escapeHtml(previewLines)}</pre>
+      <div class="hint">※ 미리보기 전용입니다. DB(Supabase) 자동 등록은 별도 확인 후 진행됩니다.</div>
+    `;
+  } catch (error) {
+    console.error(error);
+    $('csvPreview').textContent = 'CSV 파일을 읽지 못했습니다.';
+  }
+});
+
     const {error}=await supabaseClient.rpc('apply_dues_payment',{p_member_id:memberId,p_amount:amount,p_tx_date:txDate,p_title:`${member?.name||'계원'} 회비 입금`});
     if(error)throw error;
     toast('정산이 완료되었습니다.');await loadAllData();
