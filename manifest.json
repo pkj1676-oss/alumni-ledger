@@ -1,0 +1,9 @@
+{
+  "name": "우리동창회 계비장부",
+  "short_name": "계비장부",
+  "description": "동창회 계비 입출금·회비·벌금 자동 정산 장부",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F2744"
+}
