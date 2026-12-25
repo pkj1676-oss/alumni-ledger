@@ -211,5 +211,52 @@ $('csvFile').addEventListener('change',async event=>{
 });
 loadAllData();
 </script>
+<!-- 우리동창회 계비장부 입장 비밀번호(PIN) 화면 -->
+<div id="pinOverlay" style="position:fixed;inset:0;background:#f4f6fa;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#ffffff;width:100%;max-width:340px;padding:28px 24px;border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,0.12);text-align:center;">
+    <div style="font-size:20px;font-weight:700;color:#111827;margin-bottom:8px;">우리동창회 계비장부</div>
+    <div style="font-size:14px;color:#6b7280;margin-bottom:20px;">계원 전용 비밀번호를 입력하세요</div>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="숫자 비밀번호"
+      style="width:100%;box-sizing:border-box;padding:14px;font-size:20px;text-align:center;letter-spacing:6px;border:2px solid #d1d5db;border-radius:12px;margin-bottom:12px;outline:none;">
+    <button id="pinSubmitBtn"
+      style="width:100%;padding:14px;font-size:16px;font-weight:700;color:#ffffff;background:#2563eb;border:none;border-radius:12px;cursor:pointer;">
+      입장하기
+    </button>
+    <div id="pinError" style="color:#dc2626;font-size:13px;margin-top:10px;min-height:18px;"></div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // 여기 '2026'을 원하시는 비밀번호(4~6자리 숫자)로 바꾸세요.
+    const ACCESS_PIN = '1982';
+    const STORAGE_KEY = 'alumni_ledger_pin_ok';
+    const overlay = document.getElementById('pinOverlay');
+    const input = document.getElementById('pinInput');
+    const btn = document.getElementById('pinSubmitBtn');
+    const err = document.getElementById('pinError');
+
+    if (localStorage.getItem(STORAGE_KEY) === 'true') {
+      overlay.style.display = 'none';
+      return;
+    }
+
+    function checkPin() {
+      if (input.value.trim() === ACCESS_PIN) {
+        localStorage.setItem(STORAGE_KEY, 'true');
+        overlay.style.display = 'none';
+      } else {
+        err.textContent = '비밀번호가 일치하지 않습니다.';
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    btn.addEventListener('click', checkPin);
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') checkPin();
+    });
+  })();
+</script>
 </body>
 </html>
