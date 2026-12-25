@@ -74,7 +74,7 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
 <section id="tab-settings" class="tab-page">
   <div class="card"><h2 class="section-title">계비 거래내역 CSV 확인</h2>
     <p class="hint">국민은행에서 내려받은 CSV 파일을 선택하면 화면에서 내용을 미리 확인할 수 있습니다. 현재 버전은 파일을 DB에 자동 등록하지 않습니다.</p>
-    <input id="csvFile" type="file" accept=".csv,text/csv">
+    <input id="csvFile" type="file" accept=".csv,text/csv,.xls,.xlsx">
     <div id="csvPreview" class="empty">선택된 파일이 없습니다.</div>
   </div>
   <div class="card"><h2 class="section-title">데이터 새로고침</h2><button id="refreshBtn" class="btn">Supabase 최신 데이터 불러오기</button></div>
