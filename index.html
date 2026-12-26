@@ -9,55 +9,83 @@
 <style>
 :root{--navy:#0F2744;--blue:#1D4ED8;--blue-soft:#EFF6FF;--bg:#F4F7FB;--card:#fff;--text:#0F172A;--muted:#64748B;--border:#E2E8F0;--green:#059669;--red:#DC2626;--amber:#D97706}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(78px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:19px;margin:0}.badge-status{font-size:11px;background:#ffffff22;padding:6px 9px;border-radius:99px}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:18px;margin:0}
+.header-right{display:flex;align-items:center;gap:6px}
+.badge-status{font-size:11px;background:#ffffff22;padding:6px 9px;border-radius:99px;white-space:nowrap}
+.badge-btn{border:0;color:#fff;background:#ffffff28;font-size:11px;font-weight:700;padding:6px 10px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.badge-btn.active{background:#F59E0B;color:#111827}
 main{max-width:620px;margin:auto;padding:14px}.tab-page{display:none}.tab-page.active{display:block}
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #0f27440a}
+.card.treasurer-box{border:2px solid #F59E0B;background:#FFFBEB}
 .hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border:0}
 .label{font-size:12px;color:var(--muted)}.hero .label{color:#dbeafe}.big{font-size:30px;font-weight:800;margin:6px 0 14px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#ffffff1c;border-radius:12px;padding:11px}.stat strong{display:block;font-size:17px;margin-top:4px}
 .section-title{font-size:16px;font-weight:750;margin:0 0 12px}.row{display:flex;justify-content:space-between;align-items:center;gap:9px}
 .tx-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}.tx-item:last-child{border:0}
 .tx-title{font-size:14px;font-weight:650;overflow-wrap:anywhere}.tx-sub{font-size:11px;color:var(--muted);margin-top:4px}.tx-amt{font-size:14px;font-weight:750;white-space:nowrap}.plus{color:var(--blue)}.minus{color:var(--red)}
-.pill{display:inline-block;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;white-space:nowrap}.paid{background:#ECFDF5;color:var(--green)}.unpaid{background:#FEF2F2;color:var(--red)}.partial{background:#FFFBEB;color:var(--amber)}.neutral{background:#F1F5F9;color:#475569}
-.btn{width:100%;border:0;border-radius:11px;padding:13px;font-size:15px;font-weight:700;background:var(--blue);color:white;cursor:pointer}.btn.secondary{background:var(--blue-soft);color:var(--blue)}.btn:disabled{opacity:.55}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;white-space:nowrap}.paid{background:#ECFDF5;color:var(--green)}.unpaid{background:#FEF2F2;color:var(--red)}.partial{background:#FFFBEB;color:var(--amber)}.neutral{background:#F1F5F9;color:#475569}.new-tag{background:#DBEAFE;color:#1D4ED8}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:700;background:var(--blue);color:white;cursor:pointer}.btn.secondary{background:var(--blue-soft);color:var(--blue)}.btn.amber{background:#D97706;color:#fff}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-sm{border:0;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;background:var(--blue-soft);color:var(--blue);cursor:pointer}
 input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:#fff;margin:5px 0 10px;color:var(--text)}
 .grid2>input,.grid2>select{min-width:0}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:4px 0 10px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
-nav button{border:0;background:none;color:var(--muted);padding:9px 2px;font-size:11px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;color:var(--muted);padding:10px 2px;font-size:11px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 nav button.active{color:var(--blue)}nav .ico{font-size:19px}
 .toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:60;background:var(--navy);color:white;padding:10px 15px;border-radius:99px;font-size:13px;max-width:90%;display:none}
-.bar-row{margin:12px 0}.bar-track{height:9px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-top:5px}.bar-fill{height:100%;background:var(--blue);border-radius:99px}
+.bar-row{margin:12px 0}.bar-track{height:9px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-top:5px}.bar-fill{height:100%;background:var(--blue);border-radius:99px}.bar-fill.expense{background:var(--red)}
 .month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.month-cell{border:1px solid var(--border);border-radius:10px;padding:9px 7px}.month-cell b{display:block;font-size:12px}.month-cell small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
 .empty{font-size:13px;color:var(--muted);padding:10px 0}.notice{background:#FFF7ED;color:#9A3412;border:1px solid #FED7AA;padding:11px;border-radius:10px;font-size:12px;line-height:1.5}
+.csv-list{max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:4px 10px;background:#F8FAFC;margin:10px 0}
+.csv-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.csv-row:last-child{border:0}
+.csv-row input[type="checkbox"]{width:20px;height:20px;margin:0;flex-shrink:0}
+.csv-info{flex:1;min-width:0}
+.month-exp-box{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#FAFAFA}
 @media(min-width:600px){main{padding:20px}.card{padding:18px}}
 </style>
 </head>
 <body>
-<header><h1>우리동창회 계비장부</h1><div id="connBadge" class="badge-status">연결 확인 중</div></header>
+<header>
+  <h1>우리동창회 계비장부</h1>
+  <div class="header-right">
+    <button id="treasurerToggleBtn" class="badge-btn">🔒 총무</button>
+    <div id="connBadge" class="badge-status">연결 확인 중</div>
+  </div>
+</header>
 <div id="toast" class="toast" role="status"></div>
+
 <main>
 <section id="tab-home" class="tab-page active">
   <div class="card hero">
     <div class="label">현재 계비 잔액</div><div id="homeBalance" class="big">0원</div>
     <div class="grid2"><div class="stat"><div class="label">누적 수입</div><strong id="homeIncome">0원</strong></div><div class="stat"><div class="label">누적 지출</div><strong id="homeExpense">0원</strong></div></div>
   </div>
-  <div class="card"><div class="row"><h2 class="section-title">계원 회비 납부 요약</h2><span class="label">7명 · 월 50,000원</span></div><div id="homeMemberSummary" class="empty">데이터를 불러오는 중입니다.</div></div>
+  <div class="card"><div class="row"><h2 class="section-title">계원 회비 납부 요약</h2><span id="homeMemberMeta" class="label">7명 · 월 50,000원</span></div><div id="homeMemberSummary" class="empty">데이터를 불러오는 중입니다.</div></div>
   <div class="card"><h2 class="section-title">최근 거래내역</h2><div id="homeRecentTx" class="empty">데이터를 불러오는 중입니다.</div></div>
 </section>
 
 <section id="tab-tx" class="tab-page">
   <div class="card"><h2 class="section-title">거래내역 조회</h2>
     <input id="txSearch" type="search" placeholder="거래 내용 검색 (예: 회비, 계원1)">
-    <div class="grid2"><select id="txFilter"><option value="all">전체 입출금</option><option value="deposit">입금만</option><option value="withdraw">출금만</option></select>
-    <select id="txSort"><option value="newest">최신순</option><option value="oldest">과거순</option><option value="high">금액 높은 순</option><option value="low">금액 낮은 순</option></select></div>
+    <div class="grid2">
+      <select id="txFilter"><option value="all">전체 입출금</option><option value="deposit">입금만</option><option value="withdraw">출금만</option></select>
+      <select id="txSort"><option value="newest">최신순</option><option value="oldest">과거순</option><option value="high">금액 높은 순</option><option value="low">금액 낮은 순</option></select>
+    </div>
   </div>
   <div class="card"><div id="txList" class="empty">데이터를 불러오는 중입니다.</div></div>
 </section>
 
 <section id="tab-stats" class="tab-page">
-  <div class="card"><div class="row"><h2 class="section-title">월별 수입 현황</h2><select id="statsYear" style="width:105px;margin:0"><option></option></select></div><div id="statsMonthly" class="empty">데이터를 불러오는 중입니다.</div></div>
+  <div class="card">
+    <div class="row"><h2 class="section-title">월별 수입 현황</h2><select id="statsYear" style="width:105px;margin:0"><option></option></select></div>
+    <div id="statsMonthly" class="empty">데이터를 불러오는 중입니다.</div>
+  </div>
+  <div class="card">
+    <div class="row"><h2 class="section-title">월단위 지출내역</h2><span class="label">선택 연도 기준</span></div>
+    <div id="statsExpenseMonthly" class="empty">데이터를 불러오는 중입니다.</div>
+  </div>
 </section>
 
 <section id="tab-members" class="tab-page">
@@ -66,51 +94,124 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
     <label class="label" for="payAmount">입금 금액</label><input id="payAmount" type="number" min="1" step="1" value="50000" placeholder="예: 50000 또는 70000">
     <label class="label" for="payDate">입금 날짜</label><input id="payDate" type="date">
     <button id="payBtn" class="btn">입금 정산 실행</button>
-    <p class="hint">정산은 Supabase의 apply_dues_payment 함수에서 처리됩니다. 초과 입금 이월, 미납 벌금 정산, 1년 완납 계산 규칙도 DB 함수에 구현되어 있어야 정확히 반영됩니다.</p>
+    <p class="hint">정산은 Supabase DB에 영구 저장되며, 다음 로그인 시에도 그대로 유지됩니다.</p>
   </div>
+
+  <!-- 총무 모드 활성화 시에만 표시되는 벌금 임의 수정 카드 -->
+  <div id="treasurerFineCard" class="card treasurer-box" style="display:none;">
+    <div class="row">
+      <h2 class="section-title" style="color:#92400E;">👑 총무 전용: 벌금 임의 수정</h2>
+      <span class="pill partial">총무 권한</span>
+    </div>
+    <p class="hint" style="color:#92400E;">특정 계원의 해당 월 부과 벌금과 납부 벌금을 임의로 조정합니다. 면제 시 둘 다 0을 입력하세요.</p>
+    <label class="label" for="fineMember">계원 선택</label><select id="fineMember"></select>
+    <label class="label" for="fineMonth">대상 월 (YYYY-MM)</label><input id="fineMonth" type="month">
+    <div class="grid2">
+      <div>
+        <label class="label" for="fineDueInput">부과 벌금 (원)</label>
+        <input id="fineDueInput" type="number" min="0" step="1000" value="0">
+      </div>
+      <div>
+        <label class="label" for="finePaidInput">납부 벌금 (원)</label>
+        <input id="finePaidInput" type="number" min="0" step="1000" value="0">
+      </div>
+    </div>
+    <button id="fineSaveBtn" class="btn amber">벌금 수정 DB 저장</button>
+  </div>
+
   <div class="card"><div class="row"><h2 class="section-title">계원별 납부 현황</h2><span class="label">최근 3개월</span></div><div id="memberList" class="empty">데이터를 불러오는 중입니다.</div></div>
 </section>
 
 <section id="tab-settings" class="tab-page">
-  <div class="card"><h2 class="section-title">계비 거래내역 CSV 확인</h2>
-    <p class="hint">국민은행에서 내려받은 CSV 파일을 선택하면 입금자명에서 계원 이름을 자동 추출해 미리 보여줍니다. 현재 버전은 파일을 DB에 자동 등록하지 않습니다.</p>
-    <input id="csvFile" type="file" accept=".csv,text/csv,.xls,.xlsx">
+  <div class="card"><h2 class="section-title">계비 거래내역 CSV 업로드 & 자동 반영</h2>
+    <p class="hint">국민은행 CSV 파일을 올리면 <b>입금 날짜·입금자명·금액</b>을 자동 추출합니다. 미등록 계원은 자동 등록되며, 선택한 입금 건만 DB(Supabase)에 영구 반영됩니다. 출금 내역은 월단위 지출 요약으로만 표시됩니다.</p>
+    <input id="csvFile" type="file" accept=".csv,text/csv">
     <div id="csvPreview" class="empty">선택된 파일이 없습니다.</div>
   </div>
   <div class="card"><h2 class="section-title">데이터 새로고침</h2><button id="refreshBtn" class="btn">Supabase 최신 데이터 불러오기</button></div>
-  <div class="card"><h2 class="section-title">공개 범위 안내</h2><p class="hint">계원에게 공개하는 화면은 거래 요약과 회비 납부 현황 중심으로 구성했습니다. 실제 개인정보 보호는 Supabase RLS 정책과 공개용 뷰(ledger_public)의 권한 설정으로 반드시 제한해야 합니다.</p></div>
+  <div class="card"><h2 class="section-title">공개 범위 안내</h2><p class="hint">계원에게 공개하는 화면은 거래 요약과 회비 납부 현황 중심으로 구성했습니다. 총무 전용 벌금 수정은 상단 <b>🔒 총무</b> 버튼으로 총무 비밀번호를 인증한 경우에만 열립니다.</p></div>
 </section>
 </main>
+
 <nav>
-<button class="active" data-tab="home"><span class="ico">🏠</span>홈</button><button data-tab="tx"><span class="ico">📋</span>거래내역</button><button data-tab="stats"><span class="ico">📊</span>통계</button><button data-tab="members"><span class="ico">👥</span>계원</button><button data-tab="settings"><span class="ico">⚙️</span>설정</button>
+  <button class="active" data-tab="home"><span class="ico">🏠</span>홈</button>
+  <button data-tab="tx"><span class="ico">📋</span>거래내역</button>
+  <button data-tab="stats"><span class="ico">📊</span>통계</button>
+  <button data-tab="members"><span class="ico">👥</span>계원</button>
+  <button data-tab="settings"><span class="ico">⚙️</span>설정</button>
 </nav>
+
 <script>
-/* Supabase 프로젝트 URL은 /rest/v1/ 없이 입력합니다. */
 const SUPABASE_URL = 'https://udtxgpvadfamjjvlznli.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkdHhncHZhZGZhbWpqdmx6bmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzYzOTgsImV4cCI6MjExMzUxMjM5OH0.-QHY5At3KELFtnr6SGpEdMX5vto0LxLZ4Re8dhTXepk';
 const MONTHLY_DUES = 50000;
-const MEMBER_COUNT = 7;
+const TREASURER_PIN = '198200'; // 총무 전용 비밀번호 (원하는 숫자로 변경 가능)
+
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  global: {
-    headers: {
-      apikey: SUPABASE_ANON_KEY
-    }
-  }
+  global: { headers: { apikey: SUPABASE_ANON_KEY } }
 });
+
 let members = [], ledger = [], dues = [];
+let parsedCsvDeposits = [];
+let isTreasurerMode = sessionStorage.getItem('alumni_treasurer_mode') === 'true';
 
 const $ = id => document.getElementById(id);
 const won = value => `${Number(value || 0).toLocaleString('ko-KR')}원`;
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(message){$('toast').textContent=message;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',2800)}
+function toast(message){$('toast').textContent=message;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',3000)}
 function monthKey(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`}
 function lastThreeMonths(){const d=new Date();return [2,1,0].map(n=>{const x=new Date(d.getFullYear(),d.getMonth()-n,1);return monthKey(x)})}
-function monthLabel(key){const [y,m]=key.split('-');return `${y}년 ${Number(m)}월`}
 function switchTab(name,button){document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));$('tab-'+name).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button))}
 document.querySelectorAll('nav button').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.tab,button)));
-$('txSearch').addEventListener('input',renderTxList);$('txFilter').addEventListener('change',renderTxList);$('txSort').addEventListener('change',renderTxList);
-$('refreshBtn').addEventListener('click',loadAllData);$('payBtn').addEventListener('click',submitPayment);
-$('payDate').value=new Date().toISOString().slice(0,10);
+
+$('txSearch').addEventListener('input',renderTxList);
+$('txFilter').addEventListener('change',renderTxList);
+$('txSort').addEventListener('change',renderTxList);
+$('refreshBtn').addEventListener('click',loadAllData);
+$('payBtn').addEventListener('click',submitPayment);
+$('fineSaveBtn').addEventListener('click',submitFineUpdate);
+$('fineMember').addEventListener('change',prefillFineInputs);
+$('fineMonth').addEventListener('change',prefillFineInputs);
+$('payDate').value = new Date().toISOString().slice(0,10);
+$('fineMonth').value = new Date().toISOString().slice(0,7);
+
+// 총무 모드 토글
+function updateTreasurerUI(){
+  const btn = $('treasurerToggleBtn');
+  const card = $('treasurerFineCard');
+  if(isTreasurerMode){
+    btn.textContent = '👑 총무 ON';
+    btn.classList.add('active');
+    card.style.display = 'block';
+    prefillFineInputs();
+  }else{
+    btn.textContent = '🔒 총무';
+    btn.classList.remove('active');
+    card.style.display = 'none';
+  }
+}
+$('treasurerToggleBtn').addEventListener('click',()=>{
+  if(isTreasurerMode){
+    if(confirm('총무 모드를 해제할까요?')){
+      isTreasurerMode = false;
+      sessionStorage.removeItem('alumni_treasurer_mode');
+      updateTreasurerUI();
+      toast('총무 모드가 해제되었습니다.');
+    }
+    return;
+  }
+  const inputPin = prompt('총무 전용 비밀번호를 입력하세요.');
+  if(inputPin === null) return;
+  if(inputPin.trim() === TREASURER_PIN){
+    isTreasurerMode = true;
+    sessionStorage.setItem('alumni_treasurer_mode', 'true');
+    updateTreasurerUI();
+    toast('총무 모드가 활성화되었습니다. 계원 탭에서 벌금을 수정할 수 있습니다.');
+  }else{
+    toast('총무 비밀번호가 일치하지 않습니다.');
+  }
+});
+updateTreasurerUI();
 
 async function loadAllData(){
   $('connBadge').textContent='연결 확인 중';
@@ -121,26 +222,53 @@ async function loadAllData(){
       supabaseClient.from('ledger_public').select('*').order('tx_date',{ascending:false}).order('id',{ascending:false}),
       supabaseClient.from('dues_ledger').select('*').order('target_month')
     ]);
-    if(mRes.error)throw mRes.error;if(lRes.error)throw lRes.error;if(dRes.error)throw dRes.error;
-    members=mRes.data||[];ledger=lRes.data||[];dues=dRes.data||[];
-    $('connBadge').textContent='● DB 연결됨';renderAll();
-  }catch(error){console.error(error);$('connBadge').textContent='연결 오류';toast('DB 연결 실패: Supabase URL, 키, 테이블 권한을 확인하세요.');}
-  finally{$('refreshBtn').disabled=false}
+    if(mRes.error)throw mRes.error;
+    if(lRes.error)throw lRes.error;
+    if(dRes.error)throw dRes.error;
+    members=mRes.data||[];
+    ledger=lRes.data||[];
+    dues=dRes.data||[];
+    $('connBadge').textContent='● DB 연결됨';
+    renderAll();
+  }catch(error){
+    console.error(error);
+    $('connBadge').textContent='연결 오류';
+    toast('DB 연결 실패: Supabase URL, 키, 테이블 권한을 확인하세요.');
+  }finally{
+    $('refreshBtn').disabled=false;
+  }
 }
+
 function renderAll(){
   const income=ledger.filter(t=>t.tx_type==='deposit').reduce((s,t)=>s+Number(t.amount||0),0);
   const expense=ledger.filter(t=>t.tx_type==='withdraw').reduce((s,t)=>s+Number(t.amount||0),0);
-  $('homeBalance').textContent=won(income-expense);$('homeIncome').textContent=won(income);$('homeExpense').textContent=won(expense);
+  $('homeBalance').textContent=won(income-expense);
+  $('homeIncome').textContent=won(income);
+  $('homeExpense').textContent=won(expense);
+  $('homeMemberMeta').textContent=`${members.length}명 · 월 ${MONTHLY_DUES.toLocaleString('ko-KR')}원`;
   $('homeRecentTx').innerHTML=ledger.slice(0,5).map(txHtml).join('')||'<div class="empty">아직 등록된 공개 거래가 없습니다.</div>';
-  $('payMember').innerHTML=members.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${m.role==='treasurer'?' (총무)':''}</option>`).join('');
-  const currentYear=new Date().getFullYear();$('statsYear').innerHTML=Array.from({length:5},(_,i)=>currentYear-2+i).map(y=>`<option value="${y}" ${y===currentYear?'selected':''}>${y}년</option>`).join('');
-  renderMembers();renderTxList();renderStats();
+
+  const memberOptions = members.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${m.role==='treasurer'?' (총무)':''}</option>`).join('');
+  $('payMember').innerHTML = memberOptions;
+  $('fineMember').innerHTML = memberOptions;
+
+  const currentYear=new Date().getFullYear();
+  const prevSelectedYear = $('statsYear').value;
+  $('statsYear').innerHTML=Array.from({length:5},(_,i)=>currentYear-2+i)
+    .map(y=>`<option value="${y}" ${String(y)===(prevSelectedYear||String(currentYear))?'selected':''}>${y}년</option>`).join('');
+
+  renderMembers();
+  renderTxList();
+  renderStats();
+  prefillFineInputs();
 }
+
 function txHtml(t){
   const deposit=t.tx_type==='deposit';
   const detail=t.category==='dues'?'회비':t.category==='fine'?'벌금':t.category==='expense'?'지출':'기타';
   return `<div class="tx-item"><div><div class="tx-title">${escapeHtml(t.title||'거래')}</div><div class="tx-sub">${escapeHtml(t.tx_date||'')} · ${detail}</div></div><div class="tx-amt ${deposit?'plus':'minus'}">${deposit?'+':'−'}${won(t.amount)}</div></div>`;
 }
+
 function renderTxList(){
   const q=($('txSearch').value||'').trim().toLowerCase(),filter=$('txFilter').value,sort=$('txSort').value;
   const list=ledger.filter(t=>(filter==='all'||t.tx_type===filter)&&(!q||String(t.title||'').toLowerCase().includes(q)));
@@ -150,6 +278,7 @@ function renderTxList(){
   if(sort==='low')list.sort((a,b)=>Number(a.amount)-Number(b.amount));
   $('txList').innerHTML=list.map(txHtml).join('')||'<div class="empty">조건에 맞는 거래내역이 없습니다.</div>';
 }
+
 function renderMembers(){
   const keys=lastThreeMonths();
   const cards=members.map(m=>{
@@ -162,13 +291,15 @@ function renderMembers(){
       const status=d?(d.status==='paid'?'완납':d.status==='partial'?'일부 납부':d.status==='unpaid'?'미납':String(d.status)):'자료 없음';
       const cls=status==='완납'?'paid':status==='미납'?'unpaid':status==='일부 납부'?'partial':'neutral';
       const duePaid=d?Number(d.dues_paid||0):0;
-      return `<div class="month-cell"><b>${Number(key.slice(5))}월 <span class="pill ${cls}">${status}</span></b><small>회비 반영 ${won(duePaid)}</small></div>`;
+      const fineInfo=d && Number(d.fine_due||0)>0 ? ` · 벌금 ${won(Math.max(Number(d.fine_due)-Number(d.fine_paid||0),0))}` : '';
+      return `<div class="month-cell"><b>${Number(key.slice(5))}월 <span class="pill ${cls}">${status}</span></b><small>회비 ${won(duePaid)}${fineInfo}</small></div>`;
     }).join('');
     const paidMonths=rows.filter(d=>d.status==='paid').length;
     const fullYear=paidMonths>=12;
     return `<div class="tx-item" style="display:block"><div class="row"><div class="tx-title">${escapeHtml(m.name)}${m.role==='treasurer'?' (총무)':''}</div><span class="pill ${fullYear?'paid':paidMonths?'partial':'neutral'}">${fullYear?'1년 완납':paidMonths+'개월 완납'}</span></div><div class="tx-sub">회비 누적 반영 ${won(paidTotal)} · 미납 벌금 ${won(fineRemain)} · 이월 잔액 ${won(carry)}</div><div class="month-grid" style="margin-top:9px">${monthCells}</div></div>`;
   }).join('');
   $('memberList').innerHTML=cards||'<div class="empty">등록된 계원이 없습니다.</div>';
+
   $('homeMemberSummary').innerHTML=members.map(m=>{
     const rows=dues.filter(d=>String(d.member_id)===String(m.id));
     const recent=keys.map(k=>rows.find(d=>String(d.target_month).slice(0,7)===k));
@@ -179,16 +310,37 @@ function renderMembers(){
     return `<div class="tx-item"><div class="tx-title">${escapeHtml(m.name)}</div><span class="pill ${cls}">${status}</span></div>`;
   }).join('')||'<div class="empty">계원 정보를 불러오지 못했습니다.</div>';
 }
+
 function renderStats(){
   const year=Number($('statsYear').value)||new Date().getFullYear();
+  const memberCount=Math.max(members.length, 1);
+
+  // 1) 월별 수입 현황
   $('statsMonthly').innerHTML=Array.from({length:12},(_,i)=>{
     const key=`${year}-${String(i+1).padStart(2,'0')}`;
     const sum=ledger.filter(t=>t.tx_type==='deposit'&&String(t.tx_date).startsWith(key)).reduce((s,t)=>s+Number(t.amount||0),0);
-    const target=MEMBER_COUNT*MONTHLY_DUES,pct=Math.min(100,Math.round(sum/target*100));
+    const target=memberCount*MONTHLY_DUES,pct=Math.min(100,Math.round(sum/target*100));
     return `<div class="bar-row"><div class="row"><span>${i+1}월</span><strong>${won(sum)} <span class="label">/ ${won(target)}</span></strong></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
   }).join('');
+
+  // 2) 월단위 지출내역 (출금이 있는 월만 요약 표시)
+  const monthlyExpenseHtml = Array.from({length:12},(_,i)=>{
+    const key=`${year}-${String(i+1).padStart(2,'0')}`;
+    const items=ledger.filter(t=>t.tx_type==='withdraw'&&String(t.tx_date).startsWith(key));
+    if(items.length===0) return '';
+    const sum=items.reduce((s,t)=>s+Number(t.amount||0),0);
+    const details=items.map(t=>`${escapeHtml(t.tx_date)} · ${escapeHtml(t.title||'지출')} (−${won(t.amount)})`).join('<br>');
+    return `<div class="month-exp-box">
+      <div class="row"><strong>${i+1}월 지출 (${items.length}건)</strong><strong class="minus">−${won(sum)}</strong></div>
+      <div class="tx-sub" style="margin-top:6px;line-height:1.5">${details}</div>
+    </div>`;
+  }).filter(Boolean).join('');
+
+  $('statsExpenseMonthly').innerHTML = monthlyExpenseHtml || `<div class="empty">${year}년에 등록된 지출내역이 없습니다.</div>`;
 }
 $('statsYear').addEventListener('change',renderStats);
+
+// 수동 입금 정산
 async function submitPayment(){
   const memberId=Number($('payMember').value),amount=Number($('payAmount').value),txDate=$('payDate').value;
   const member=members.find(m=>Number(m.id)===memberId);
@@ -198,76 +350,300 @@ async function submitPayment(){
   try{
     const {error}=await supabaseClient.rpc('apply_dues_payment',{p_member_id:memberId,p_amount:amount,p_tx_date:txDate,p_title:`${member?.name||'계원'} 회비 입금`});
     if(error)throw error;
-    toast('정산이 완료되었습니다.');await loadAllData();
+    toast('정산이 완료되었습니다.');
+    await loadAllData();
   }catch(error){console.error(error);toast('정산 실패: '+(error.message||'DB 함수 설정을 확인하세요.'))}
   finally{$('payBtn').disabled=false}
 }
 
-// CSV 입금자명에서 계원 이름만 추출하는 함수 (예: "양진석(23년회비)" -> "양진석")
+// 총무 전용 벌금 입력창 자동 채우기
+function prefillFineInputs(){
+  if(!isTreasurerMode) return;
+  const memberId = String($('fineMember').value || '');
+  const monthVal = String($('fineMonth').value || '');
+  if(!memberId || !monthVal) return;
+  const row = dues.find(d => String(d.member_id)===memberId && String(d.target_month).slice(0,7)===monthVal);
+  $('fineDueInput').value = row ? Number(row.fine_due||0) : 0;
+  $('finePaidInput').value = row ? Number(row.fine_paid||0) : 0;
+}
+
+// 총무 전용 벌금 수정 DB 저장
+async function submitFineUpdate(){
+  if(!isTreasurerMode){toast('총무 모드를 먼저 켜주세요.');return;}
+  const memberId = Number($('fineMember').value);
+  const targetMonth = $('fineMonth').value;
+  const fineDue = Number($('fineDueInput').value);
+  const finePaid = Number($('finePaidInput').value);
+  const member = members.find(m => Number(m.id)===memberId);
+
+  if(!memberId || !targetMonth || fineDue < 0 || finePaid < 0){
+    toast('계원, 대상 월, 벌금 금액을 확인해 주세요.');
+    return;
+  }
+  if(!confirm(`[총무 권한] ${member?.name||'계원'} (${targetMonth})\n부과 벌금: ${won(fineDue)} / 납부 벌금: ${won(finePaid)}\n수정하시겠습니까?`)) return;
+
+  $('fineSaveBtn').disabled = true;
+  try{
+    const {error} = await supabaseClient.rpc('update_member_fine', {
+      p_member_id: memberId,
+      p_target_month: targetMonth,
+      p_fine_due: fineDue,
+      p_fine_paid: finePaid
+    });
+    if(error) throw error;
+    toast('벌금이 수정되어 DB에 저장되었습니다.');
+    await loadAllData();
+  }catch(error){
+    console.error(error);
+    toast('벌금 수정 실패: ' + (error.message || 'Supabase SQL 설정을 확인하세요.'));
+  }finally{
+    $('fineSaveBtn').disabled = false;
+  }
+}
+
+// ---- CSV 파싱 및 자동 계원등록 / 입금 정산 ----
 function extractMemberName(rawName) {
   if (!rawName) return null;
   const trimmed = String(rawName).trim();
-  if (trimmed.startsWith('이자')) return null; // 이자세금 등 시스템 입금 제외
+  if (trimmed.startsWith('이자')) return null;
   const match = trimmed.match(/^([가-힣]{2,4})/);
   return match ? match[1] : null;
 }
 
-// BOM(\uFEFF) 제거 및 CSV 파싱 함수
+// 다양한 날짜 형식(2026.01.15 14:20, 2026/01/15 등)을 YYYY-MM-DD로 변환
+function normalizeDate(rawDate) {
+  const m = String(rawDate || '').match(/(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+  if (!m) return null;
+  return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+}
+
+// 따옴표 안의 쉼표("50,000")가 깨지지 않도록 안전하게 CSV 한 줄 분리
+function parseCsvLine(line) {
+  const result = [];
+  let current = '', inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i+1] === '"') { current += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
 function parseKBCsv(text) {
   const cleanText = text.replace(/^\uFEFF/, '');
   const lines = cleanText.split(/\r?\n/).filter(line => line.trim() !== '');
-  if (lines.length < 2) return [];
+  // 헤더 줄 자동 탐색 ('거래일시'가 포함된 줄)
+  const headerIdx = lines.findIndex(l => l.includes('거래일시') || l.includes('입금액'));
+  if (headerIdx === -1 || lines.length <= headerIdx + 1) return [];
 
-  const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+  const headers = parseCsvLine(lines[headerIdx]);
   const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(',').map(c => c.replace(/"/g, '').trim());
-    if (cols.length < headers.length) continue;
+  for (let i = headerIdx + 1; i < lines.length; i++) {
+    const cols = parseCsvLine(lines[i]);
+    if (cols.length < 2) continue;
     const row = {};
-    headers.forEach((h, idx) => { row[h] = cols[idx]; });
+    headers.forEach((h, idx) => { row[h] = cols[idx] ?? ''; });
     rows.push(row);
   }
   return rows;
 }
 
+// UTF-8 또는 EUC-KR 자동 감지 읽기
+async function readFileSmartText(file) {
+  const buf = await file.arrayBuffer();
+  let text = new TextDecoder('utf-8').decode(buf);
+  if (!text.includes('거래일시') && !text.includes('입금액')) {
+    try { text = new TextDecoder('euc-kr').decode(buf); } catch (e) {}
+  }
+  return text;
+}
+
 $('csvFile').addEventListener('change', async event => {
   const file = event.target.files?.[0];
+  parsedCsvDeposits = [];
   if (!file) { $('csvPreview').textContent = '선택된 파일이 없습니다.'; return; }
-  try {
-    const text = await file.text();
-    const rows = parseKBCsv(text);
-    const deposits = [];
-    const memberSet = new Set();
 
-    rows.forEach(r => {
-      const amt = Number(String(r['입금액'] || '0').replace(/[^0-9]/g, ''));
-      if (amt > 0) {
-        const name = extractMemberName(r['보낸분/받는분']);
+  try {
+    const text = await readFileSmartText(file);
+    const rows = parseKBCsv(text);
+    const existingNames = new Set(members.map(m => String(m.name).trim()));
+    const newMemberSet = new Set();
+    const monthlyWithdrawMap = {};
+
+    rows.forEach((r, idx) => {
+      const dateStr = normalizeDate(r['거래일시'] || r['거래일자'] || '');
+      const depAmt = Number(String(r['입금액'] || r['맡기신금액'] || '0').replace(/[^0-9]/g, ''));
+      const witAmt = Number(String(r['출금액'] || r['찾으신금액'] || '0').replace(/[^0-9]/g, ''));
+      const rawWho = r['보낸분/받는분'] || r['적요'] || r['기재내용'] || '';
+
+      if (depAmt > 0 && dateStr) {
+        const name = extractMemberName(rawWho);
         if (name) {
-          memberSet.add(name);
-          deposits.push({ date: r['거래일시'], name, rawName: r['보낸분/받는분'], amount: amt });
+          const isNewMember = !existingNames.has(name);
+          if (isNewMember) newMemberSet.add(name);
+          // 기존 DB에 동일 날짜 + 동일 금액 + 동일 이름 입금이 있는지 중복 체크
+          const isDuplicate = ledger.some(t =>
+            t.tx_type === 'deposit' &&
+            String(t.tx_date).slice(0,10) === dateStr &&
+            Number(t.amount) === depAmt &&
+            String(t.title || '').includes(name)
+          );
+          parsedCsvDeposits.push({ idx, date: dateStr, name, rawName: rawWho, amount: depAmt, isNewMember, isDuplicate });
         }
+      }
+
+      if (witAmt > 0 && dateStr) {
+        const ym = dateStr.slice(0, 7);
+        if (!monthlyWithdrawMap[ym]) monthlyWithdrawMap[ym] = { sum: 0, count: 0 };
+        monthlyWithdrawMap[ym].sum += witAmt;
+        monthlyWithdrawMap[ym].count += 1;
       }
     });
 
-    const memberList = Array.from(memberSet);
-    const previewLines = deposits.slice(0, 8).map(d => `${d.date} | ${d.name} | +${won(d.amount)}`).join('\n');
+    const newMembersArr = Array.from(newMemberSet);
+    const withdrawMonths = Object.keys(monthlyWithdrawMap).sort().reverse();
+
+    const depositRowsHtml = parsedCsvDeposits.map((d, i) => `
+      <label class="csv-row">
+        <input type="checkbox" class="csv-dep-chk" data-index="${i}" ${d.isDuplicate ? '' : 'checked'}>
+        <div class="csv-info">
+          <div>
+            <b>${escapeHtml(d.name)}</b>
+            ${d.isNewMember ? '<span class="pill new-tag">신규 계원</span>' : ''}
+            ${d.isDuplicate ? '<span class="pill neutral">중복 의심</span>' : ''}
+          </div>
+          <div class="tx-sub">${escapeHtml(d.date)} · ${escapeHtml(d.rawName)}</div>
+        </div>
+        <div class="tx-amt plus">+${won(d.amount)}</div>
+      </label>
+    `).join('');
+
+    const withdrawSummaryHtml = withdrawMonths.length ? `
+      <div style="margin-top:12px;">
+        <div class="label" style="font-weight:700;margin-bottom:6px;">CSV 월단위 지출 요약 (참고용)</div>
+        ${withdrawMonths.map(ym => `
+          <div class="month-exp-box">
+            <div class="row"><span>${ym} 지출 (${monthlyWithdrawMap[ym].count}건)</span><strong class="minus">−${won(monthlyWithdrawMap[ym].sum)}</strong></div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
 
     $('csvPreview').innerHTML = `
-      <div class="hint"><b>${escapeHtml(file.name)}</b> · 전체 ${rows.length}행 중 입금 ${deposits.length}건 감지</div>
-      <div class="notice" style="margin-bottom:8px;">
-        <b>추출된 계원 (${memberList.length}명):</b> ${escapeHtml(memberList.join(', '))}
-      </div>
-      <pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#F8FAFC;padding:10px;border-radius:8px">${escapeHtml(previewLines)}</pre>
-      <div class="hint">※ 미리보기 전용입니다. DB(Supabase) 자동 등록은 별도 확인 후 진행됩니다.</div>
+      <div class="hint"><b>${escapeHtml(file.name)}</b> · 입금 ${parsedCsvDeposits.length}건 감지</div>
+      ${newMembersArr.length ? `<div class="notice" style="margin-bottom:8px;"><b>자동 등록될 신규 계원 (${newMembersArr.length}명):</b> ${escapeHtml(newMembersArr.join(', '))}</div>` : ''}
+      ${parsedCsvDeposits.length ? `
+        <div class="row" style="margin-bottom:6px;">
+          <span class="label">반영할 입금 건을 선택하세요</span>
+          <button type="button" id="csvToggleAllBtn" class="btn-sm">전체 선택/해제</button>
+        </div>
+        <div class="csv-list">${depositRowsHtml}</div>
+        <button type="button" id="csvApplyBtn" class="btn">선택한 입금 DB 반영 (계원 자동등록 + 정산)</button>
+      ` : '<div class="empty">추출된 계원 입금 내역이 없습니다.</div>'}
+      ${withdrawSummaryHtml}
     `;
+
+    const toggleBtn = $('csvToggleAllBtn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const chks = document.querySelectorAll('.csv-dep-chk');
+        const allChecked = Array.from(chks).every(c => c.checked);
+        chks.forEach(c => { c.checked = !allChecked; });
+      });
+    }
+
+    const applyBtn = $('csvApplyBtn');
+    if (applyBtn) {
+      applyBtn.addEventListener('click', applyCsvToSupabase);
+    }
   } catch (error) {
     console.error(error);
-    $('csvPreview').textContent = 'CSV 파일을 읽지 못했습니다.';
+    $('csvPreview').textContent = 'CSV 파일을 읽지 못했습니다. 국민은행 CSV 형식인지 확인해 주세요.';
   }
 });
+
+async function applyCsvToSupabase() {
+  const checkedBoxes = Array.from(document.querySelectorAll('.csv-dep-chk:checked'));
+  if (checkedBoxes.length === 0) {
+    toast('반영할 입금 내역을 1건 이상 선택해 주세요.');
+    return;
+  }
+
+  const selected = checkedBoxes.map(c => parsedCsvDeposits[Number(c.dataset.index)]);
+  // 과거 날짜부터 순서대로 정산해야 이월/연체 계산이 정확함
+  selected.sort((a, b) => a.date.localeCompare(b.date));
+
+  if (!confirm(`선택한 ${selected.length}건의 입금을 DB에 반영할까요?\n(미등록 계원은 자동으로 등록됩니다.)`)) return;
+
+  const btn = $('csvApplyBtn');
+  btn.disabled = true;
+  btn.textContent = 'DB 반영 중... 잠시만 기다려 주세요';
+
+  // 이름 -> ID 매핑 테이블 준비
+  const nameToId = new Map(members.map(m => [String(m.name).trim(), Number(m.id)]));
+  let successCount = 0;
+  let newMemberCount = 0;
+  const errors = [];
+
+  try {
+    for (const item of selected) {
+      let memberId = nameToId.get(item.name);
+
+      // 1) 미등록 계원이면 DB에 자동 등록
+      if (!memberId) {
+        const { data: newId, error: regErr } = await supabaseClient.rpc('register_member_auto', { p_name: item.name });
+        if (regErr || !newId) {
+          errors.push(`${item.name} 계원 등록 실패: ${regErr?.message || '권한 오류'}`);
+          continue;
+        }
+        memberId = Number(newId);
+        nameToId.set(item.name, memberId);
+        newMemberCount++;
+      }
+
+      // 2) 회비 입금 정산 실행 (DB 영구 저장)
+      const { error: payErr } = await supabaseClient.rpc('apply_dues_payment', {
+        p_member_id: memberId,
+        p_amount: item.amount,
+        p_tx_date: item.date,
+        p_title: `${item.name} 회비 입금`
+      });
+
+      if (payErr) {
+        errors.push(`${item.date} ${item.name} 정산 실패: ${payErr.message}`);
+      } else {
+        successCount++;
+      }
+    }
+
+    await loadAllData();
+    if (errors.length === 0) {
+      toast(`완료! 입금 ${successCount}건 정산 (신규 계원 ${newMemberCount}명 등록)`);
+      $('csvPreview').innerHTML = `<div class="notice" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;"><b>DB 반영 완료:</b> 입금 ${successCount}건이 영구 저장되었습니다. (신규 계원 ${newMemberCount}명 등록)</div>`;
+      $('csvFile').value = '';
+    } else {
+      toast(`일부 오류 발생 (성공 ${successCount}건 / 실패 ${errors.length}건)`);
+      alert('일부 항목 처리 중 오류가 발생했습니다:\n' + errors.slice(0, 5).join('\n'));
+    }
+  } finally {
+    if ($('csvApplyBtn')) {
+      $('csvApplyBtn').disabled = false;
+      $('csvApplyBtn').textContent = '선택한 입금 DB 반영 (계원 자동등록 + 정산)';
+    }
+  }
+}
+
 loadAllData();
 </script>
+
 <!-- 우리동창회 계비장부 입장 비밀번호(PIN) 화면 -->
 <div id="pinOverlay" style="position:fixed;inset:0;background:#f4f6fa;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;">
   <div style="background:#ffffff;width:100%;max-width:340px;padding:28px 24px;border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,0.12);text-align:center;">
