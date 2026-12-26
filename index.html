@@ -260,9 +260,11 @@ const FALLBACK_ACCESS_PIN = '1982';
 const FALLBACK_TREASURER_PIN = '198200';
 const STORAGE_PIN_KEY = 'alumni_ledger_pin_ok';
 const STORAGE_OFFSET_KEY = 'alumni_balance_offset_local';
-​const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+​const supabaseClient = window.supabase
+? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 global: { headers: { apikey: SUPABASE_ANON_KEY } }
-});
+})
+: null;
 ​let members = [], ledger = [], dues = [];
 let balanceOffset = Number(localStorage.getItem(STORAGE_OFFSET_KEY) || 0);
 let parsedCsvDeposits = [];
@@ -359,6 +361,7 @@ $('fineMonth').value = new Date().toISOString().slice(0,7);
 $('batchFineMonth').value = prevMonthKey();
 ​// ---- 비밀번호 검증 ----
 async function verifyPinWithDb(key, inputPin, fallbackPin) {
+if (!supabaseClient) return inputPin === fallbackPin;
 try {
 const { data, error } = await supabaseClient.rpc('verify_pin', { p_key: key, p_pin: inputPin });
 if (error) return inputPin === fallbackPin;
@@ -561,6 +564,11 @@ isAutoFine = true;
 }
 ​// ---- 데이터 로드 및 렌더링 ----
 async function loadAllData(){
+if (!supabaseClient) {
+$('connBadge').textContent = '연결 오류';
+toast('Supabase 라이브러리 로드 실패. 인터넷 연결을 확인하세요.');
+return;
+}
 $('connBadge').textContent='연결 확인 중';
 $('refreshBtn').disabled=true;
 try{
