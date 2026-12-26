@@ -249,10 +249,15 @@ style="width:100%;padding:14px;font-size:16px;font-weight:700;color:#ffffff;back
 입장하기
 </button>
 <div id="pinError" style="color:#dc2626;font-size:13px;margin-top:10px;min-height:18px;"></div>
+<div id="pinReady" style="color:#9ca3af;font-size:11px;margin-top:4px;">스크립트 확인 중...</div>
 </div>
 </div>
 ​<script>
-const SUPABASE_URL = 'https://udtxgpvadfamjjvlznli.supabase.co';
+window.onerror = function(msg) {
+var el = document.getElementById('pinError');
+if (el) el.textContent = '오류: ' + msg;
+};
+​const SUPABASE_URL = 'https://udtxgpvadfamjjvlznli.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkdHhncHZhZGZhbWpqdmx6bmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzYzOTgsImV4cCI6MjExMzUxMjM5OH0.-QHY5At3KELFtnr6SGpEdMX5vto0LxLZ4Re8dhTXepk';
 const MONTHLY_DUES = 50000;
 const LATE_FINE_AMOUNT = 10000;
@@ -268,7 +273,7 @@ global: { headers: { apikey: SUPABASE_ANON_KEY } }
 ​let members = [], ledger = [], dues = [];
 let balanceOffset = Number(localStorage.getItem(STORAGE_OFFSET_KEY) || 0);
 let parsedCsvDeposits = [];
-let detectedBankBalance = null; // { amount: number, date: string }
+let detectedBankBalance = null;
 let selectedMemberId = 'all';
 let isTreasurerMode = sessionStorage.getItem('alumni_treasurer_mode') === 'true';
 ​const $ = id => document.getElementById(id);
@@ -279,7 +284,7 @@ function monthKey(date){return ${date.getFullYear()}-${String(date.getMonth()+1)
 function prevMonthKey(){const d=new Date();return monthKey(new Date(d.getFullYear(),d.getMonth()-1,1))}
 function lastThreeMonths(){const d=new Date();return [2,1,0].map(n=>{const x=new Date(d.getFullYear(),d.getMonth()-n,1);return monthKey(x)})}
 function monthLabel(key){const [y,m]=key.split('-');return ${y}년 ${Number(m)}월}
-​// ---- 중복 거래 판별 헬퍼 (날짜 + 금액 + 이름 기준 + DB 제약조건 에러 판별) ----
+​// ---- 중복 거래 판별 헬퍼 ----
 function makeDepositDedupeKey(dateStr, amount, name) {
 return ${String(dateStr || '').slice(0, 10)}|${Number(amount || 0)}|${String(name || '').trim()};
 }
@@ -375,6 +380,11 @@ const overlay = $('pinOverlay');
 const input = $('pinInput');
 const btn = $('pinSubmitBtn');
 const err = $('pinError');
+const readyEl = $('pinReady');
+​if (readyEl) {
+readyEl.textContent = 'v2.1 정상 준비됨';
+readyEl.style.color = '#059669';
+}
 ​if (localStorage.getItem(STORAGE_PIN_KEY) === 'true') {
 overlay.style.display = 'none';
 }
@@ -471,7 +481,7 @@ toast('변경 실패: ' + (error.message || 'Supabase SQL 설정을 확인해 �
 $('savePinBtn').disabled = false;
 }
 }
-​// ---- 통장잔액 맞추기 (기초 이월 보정값 저장) ----
+​// ---- 통장잔액 맞추기 ----
 function getLedgerNet() {
 const income = ledger.filter(t => t.tx_type === 'deposit').reduce((s, t) => s + Number(t.amount || 0), 0);
 const expense = ledger.filter(t => t.tx_type === 'withdraw').reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -515,7 +525,7 @@ toast('현재 기기에 적용됨 (모든 기기 영구 저장은 추가 SQL을 
 $('saveManualBalanceBtn').disabled = false;
 }
 }
-​// ---- 핵심 계산 헬퍼: dues_ledger + ledger_public 통합 월별 정산 ----
+​// ---- 핵심 계산 헬퍼 ----
 function getMemberDeposits(member) {
 const cleanName = String(member.name || '').trim();
 return ledger.filter(t => {
@@ -857,7 +867,7 @@ toast('벌금 수정 실패: ' + (error.message || 'Supabase SQL 설정을 확�
 $('fineSaveBtn').disabled = false;
 }
 }
-​// ---- 엑셀(.xlsx, .xls) 및 CSV 유연 파싱 (통장잔액 포함) ----
+​// ---- 엑셀(.xlsx, .xls) 및 CSV 유연 파싱 ----
 const DATE_KEYS = ['거래일시','거래일자','입금일','입금날짜','날짜','일자'];
 const WHO_KEYS  = ['보낸분/받는분','보낸분','입금자','입금자명','계원','이름','성명','적요','기재내용','내용'];
 const DEP_KEYS  = ['입금액','맡기신금액','입금','입금금액','금액'];
@@ -1017,8 +1027,7 @@ monthlyWithdrawMap[ym].sum += witAmt;
 monthlyWithdrawMap[ym].count += 1;
 }
 });
-​// 최신 통장잔액 판별 (최신순/과거순 정렬 모두 자동 지원)
-if (balanceRows.length > 0) {
+​if (balanceRows.length > 0) {
 const first = balanceRows[0];
 const last = balanceRows[balanceRows.length - 1];
 const isDescending = first.date > last.date || (first.date === last.date && first.rawDate >= last.rawDate);
@@ -1111,8 +1120,7 @@ const errors = [];
 ​try {
 for (const item of selected) {
 const dedupeKey = makeDepositDedupeKey(item.date, item.amount, item.name);
-​// 1차 중복 방어: 기존 DB 장부 또는 이번 업로드 묶음에 이미 존재하는 거래는 건너뛰기
-if (isAlreadyInLedger(item.date, item.amount, item.name) || processedKeys.has(dedupeKey)) {
+​if (isAlreadyInLedger(item.date, item.amount, item.name) || processedKeys.has(dedupeKey)) {
 skippedDuplicateCount++;
 continue;
 }
@@ -1134,7 +1142,6 @@ p_tx_date: item.date,
 p_title: ${item.name} 회비 입금
 });
 ​if (payErr) {
-// 2차 중복 방어: Supabase UNIQUE 제약조건(uq_ledger_public_tx)에 의해 차단된 경우 에러 대신 중복 건너뛰기 처리
 if (isDbDuplicateError(payErr)) {
 skippedDuplicateCount++;
 processedKeys.add(dedupeKey);
