@@ -32,7 +32,7 @@ main{max-width:620px;margin:auto;padding:14px}.tab-page{display:none}.tab-page.a
 .tx-title{font-size:14px;font-weight:650;overflow-wrap:anywhere}.tx-sub{font-size:11px;color:var(--muted);margin-top:4px}.tx-amt{font-size:14px;font-weight:750;white-space:nowrap}.plus{color:var(--blue)}.minus{color:var(--red)}
 .pill{display:inline-block;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;white-space:nowrap}.paid{background:#ECFDF5;color:var(--green)}.unpaid{background:#FEF2F2;color:var(--red)}.partial{background:#FFFBEB;color:var(--amber)}.neutral{background:#F1F5F9;color:#475569}.new-tag{background:#DBEAFE;color:#1D4ED8}
 .btn{width:100%;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:700;background:var(--blue);color:white;cursor:pointer}.btn.secondary{background:var(--blue-soft);color:var(--blue)}.btn.amber{background:#D97706;color:#fff}.btn.danger{background:#FEF2F2;color:var(--red);border:1px solid #FECACA}.btn:disabled{opacity:.55;cursor:not-allowed}
-.btn-sm{border:0;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;background:var(--blue-soft);color:var(--blue);cursor:pointer;white-space:nowrap}
+.btn-sm{border:0;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;background:var(--blue-soft);color:var(--blue);cursor:pointer;white-space:nowrap}
 .btn-xs-del{border:1px solid #FECACA;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:700;background:#FEF2F2;color:var(--red);cursor:pointer;white-space:nowrap}
 input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:#fff;margin:5px 0 10px;color:var(--text)}
 .grid2>input,.grid2>select{min-width:0}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:4px 0 10px}
@@ -146,7 +146,6 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
     <p class="hint">정산은 Supabase DB에 영구 저장되며, 다음 로그인 시에도 그대로 유지됩니다.</p>
   </div>
 
-  <!-- 총무 모드 활성화 시에만 표시되는 벌금 관리 카드 -->
   <div id="treasurerFineCard" class="card treasurer-box" style="display:none;">
     <div class="row">
       <h2 class="section-title" style="color:#92400E;">👑 총무 전용: 벌금 관리</h2>
@@ -185,12 +184,11 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
       <h2 class="section-title" style="margin:0;">엑셀 / CSV 거래내역 업로드</h2>
       <button type="button" id="downloadSampleBtn" class="btn-sm">샘플 양식 받기</button>
     </div>
-    <p class="hint">은행에서 받은 <b>엑셀(.xlsx, .xls) 또는 CSV</b> 파일을 올리면 날짜·입금자명·입금액과 <b>최종 통장잔액</b>을 자동 추출합니다. 앞전 기록이 없어도 통장잔액에 맞춰 총금액이 자동 보정됩니다.</p>
+    <p class="hint">은행에서 받은 <b>엑셀(.xlsx, .xls) 또는 CSV</b> 파일을 올리면 날짜·입금자명·입금액과 <b>최종 통장잔액</b>을 자동 추출합니다. 카페·식당 등 상호명은 자동 제외됩니다.</p>
     <input id="csvFile" type="file">
     <div id="csvPreview" class="empty">선택된 파일이 없습니다.</div>
   </div>
 
-  <!-- 총무 모드 활성화 시에만 표시되는 통장잔액 수동 맞추기 카드 -->
   <div id="treasurerBalanceCard" class="card treasurer-box" style="display:none;">
     <div class="row">
       <h2 class="section-title" style="color:#92400E;">💰 총무 전용: 실제 통장잔액 맞추기</h2>
@@ -202,7 +200,6 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
     <button id="saveManualBalanceBtn" class="btn amber">실제 통장잔액으로 총금액 맞추기</button>
   </div>
 
-  <!-- 총무 모드 활성화 시에만 표시되는 비밀번호 변경 카드 -->
   <div id="treasurerPinCard" class="card treasurer-box" style="display:none;">
     <div class="row">
       <h2 class="section-title" style="color:#92400E;">🔑 총무 전용: 비밀번호 설정</h2>
@@ -241,7 +238,6 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
   <button data-tab="settings"><span class="ico">⚙️</span>설정</button>
 </nav>
 
-<!-- 모바일 호환 커스텀 확인/입력 모달 -->
 <div id="appModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <h3 id="modalTitle" class="modal-title">안내</h3>
@@ -254,7 +250,6 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
   </div>
 </div>
 
-<!-- 부공75 계비장부 입장 비밀번호(PIN) 화면 -->
 <div id="pinOverlay" style="position:fixed;inset:0;background:#f4f6fa;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;">
   <div style="background:#ffffff;width:100%;max-width:340px;padding:28px 24px;border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,0.12);text-align:center;">
     <div style="font-size:20px;font-weight:700;color:#111827;margin-bottom:8px;">부공75 계비장부</div>
@@ -278,6 +273,9 @@ const FALLBACK_ACCESS_PIN = '1982';
 const FALLBACK_TREASURER_PIN = '198200';
 const STORAGE_PIN_KEY = 'alumni_ledger_pin_ok';
 const STORAGE_OFFSET_KEY = 'alumni_balance_offset_local';
+
+// 상호명·시스템 입금 등 계원이 아닌 항목 자동 제외 키워드
+const EXCLUDED_NAME_KEYWORDS = ['이자','세금','수수료','환불','캐시백','엔제리너','뜨랑닭','스타벅스','이디야','투썸','메가','컴포즈','카페','커피','치킨','피자','식당','갈비','국밥','횟집','마트','편의점','주유','택시','노래','당구','골프','펜션','호텔','모텔'];
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   global: { headers: { apikey: SUPABASE_ANON_KEY } }
@@ -533,7 +531,6 @@ async function submitManualBalanceSync() {
   }
 }
 
-// ---- 핵심 계산 헬퍼: 미납월마다 벌금 1만원 각각 발생 · 발생 횟수만큼 중복/누적 ----
 function getMemberDeposits(member) {
   const cleanName = String(member.name || '').trim();
   return ledger.filter(t => {
@@ -567,11 +564,9 @@ function getMemberMonthDetail(member, ym) {
   let isAutoFine = false;
 
   if (duesRow && Number(duesRow.fine_due || 0) > 0) {
-    // 총무가 DB에 직접 설정/부과한 벌금이 있으면 그대로 반영
     fineDue = Number(duesRow.fine_due || 0);
     finePaid = Number(duesRow.fine_paid || 0);
   } else if (status !== '완납') {
-    // 미납월마다 각각 1만원 발생
     fineDue = LATE_FINE_AMOUNT;
     finePaid = duesRow ? Number(duesRow.fine_paid || 0) : 0;
     isAutoFine = true;
@@ -972,7 +967,7 @@ function pickField(row, candidates) {
 function extractMemberName(rawName) {
   if (!rawName) return null;
   const trimmed = String(rawName).trim();
-  if (trimmed.startsWith('이자')) return null;
+  if (EXCLUDED_NAME_KEYWORDS.some(kw => trimmed.includes(kw))) return null;
   const match = trimmed.match(/^([가-힣]{2,4})/);
   return match ? match[1] : null;
 }
@@ -1060,6 +1055,20 @@ function downloadSampleCsv() {
   a.download = '부공75_계비장부_샘플양식.csv';
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function selectCsvByMonths(months) {
+  const now = new Date();
+  const cutoff = new Date(now.getFullYear(), now.getMonth() - months, 1);
+  const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-01`;
+  let cnt = 0;
+  document.querySelectorAll('.csv-dep-chk').forEach(chk => {
+    const item = parsedCsvDeposits[Number(chk.dataset.index)];
+    const check = item && !item.isDuplicate && item.date >= cutoffStr;
+    chk.checked = check;
+    if (check) cnt++;
+  });
+  toast(`최근 ${months}개월 입금 ${cnt}건이 선택되었습니다.`);
 }
 
 $('csvFile').addEventListener('change', async event => {
@@ -1175,8 +1184,9 @@ $('csvFile').addEventListener('change', async event => {
       ${balanceSyncHtml}
       ${newMembersArr.length ? `<div class="notice" style="margin-bottom:8px;"><b>자동 등록될 신규 계원 (${newMembersArr.length}명):</b> ${escapeHtml(newMembersArr.join(', '))}</div>` : ''}
       ${parsedCsvDeposits.length ? `
-        <div class="row" style="margin-bottom:6px;">
-          <span class="label">반영할 입금 건을 선택하세요</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button type="button" id="csvSelect3mBtn" class="btn-sm">최근 3개월만 선택</button>
+          <button type="button" id="csvSelect1yBtn" class="btn-sm">최근 1년만 선택</button>
           <button type="button" id="csvToggleAllBtn" class="btn-sm">전체 선택/해제</button>
         </div>
         <div class="csv-list">${depositRowsHtml}</div>
@@ -1200,18 +1210,17 @@ $('csvFile').addEventListener('change', async event => {
       });
     }
 
-    const toggleBtn = $('csvToggleAllBtn');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
+    if ($('csvSelect3mBtn')) $('csvSelect3mBtn').addEventListener('click', () => selectCsvByMonths(3));
+    if ($('csvSelect1yBtn')) $('csvSelect1yBtn').addEventListener('click', () => selectCsvByMonths(12));
+    if ($('csvToggleAllBtn')) {
+      $('csvToggleAllBtn').addEventListener('click', () => {
         const chks = document.querySelectorAll('.csv-dep-chk');
         const allChecked = Array.from(chks).every(c => c.checked);
         chks.forEach(c => { c.checked = !allChecked; });
       });
     }
-
-    const applyBtn = $('csvApplyBtn');
-    if (applyBtn) {
-      applyBtn.addEventListener('click', applyCsvToSupabase);
+    if ($('csvApplyBtn')) {
+      $('csvApplyBtn').addEventListener('click', applyCsvToSupabase);
     }
   } catch (error) {
     console.error(error);
@@ -1241,7 +1250,7 @@ async function applyCsvToSupabase() {
   const btn = $('csvApplyBtn');
   if (btn) {
     btn.disabled = true;
-    btn.textContent = 'DB 반영 중... 잠시만 기다려 주세요';
+    btn.textContent = `DB 반영 중... 0 / ${selected.length}건`;
   }
 
   const nameToId = new Map(members.map(m => [String(m.name).trim(), Number(m.id)]));
@@ -1250,7 +1259,10 @@ async function applyCsvToSupabase() {
   const errors = [];
 
   try {
-    for (const item of selected) {
+    for (let i = 0; i < selected.length; i++) {
+      const item = selected[i];
+      if (btn) btn.textContent = `DB 반영 중... ${i + 1} / ${selected.length}건`;
+
       let memberId = nameToId.get(item.name);
 
       if (!memberId) {
