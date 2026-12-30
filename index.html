@@ -327,7 +327,6 @@ function prevMonthKey(){const d=new Date();return monthKey(new Date(d.getFullYea
 function lastThreeMonths(){const d=new Date();return [2,1,0].map(n=>{const x=new Date(d.getFullYear(),d.getMonth()-n,1);return monthKey(x)})}
 function monthLabel(key){const [y,m]=key.split('-');return `${y}년 ${Number(m)}월`}
 
-// DB 컬럼 값 표기 차이(withdraw/withdrawal/expense/출금/음수 등)를 모두 일관되게 판별
 function getTxKind(t){
   const rawType = String(t?.tx_type ?? t?.type ?? '').trim().toLowerCase();
   const rawCat = String(t?.category ?? '').trim().toLowerCase();
@@ -718,7 +717,7 @@ function renderTxList(){
   if($('txWithdrawNotice')){
     if(ledger.length>0 && totalWit===0){
       $('txWithdrawNotice').style.display='block';
-      $('txWithdrawNotice').innerHTML='<b>현재 DB(<code>ledger_public</code>)에 출금(지출) 내역이 0건입니다.</b><br>① Supabase에서 수정된 <code>add_expense_tx</code> SQL을 실행한 뒤, ② <b>설정 탭</b>에서 통장 CSV를 올려 <b>출금만 선택</b> → <b>DB 반영</b>을 눌러 주세요.';
+      $('txWithdrawNotice').innerHTML='<b>현재 DB(<code>ledger_public</code>)에 출금(지출) 내역이 0건입니다.</b><br><b>설정 탭</b>에서 통장 CSV를 올려 <b>출금만 선택</b> → <b>선택한 입금·출금 DB 반영</b>을 눌러 주세요.';
     }else{
       $('txWithdrawNotice').style.display='none';
     }
@@ -1209,7 +1208,6 @@ $('csvFile').addEventListener('change', async event => {
       let depAmt = Math.abs(parseSignedAmount(rawDep));
       let witAmt = Math.abs(parseSignedAmount(rawWit));
 
-      // 단일 금액(+/−) 또는 구분 컬럼 형식(카카오뱅크·토스뱅크·케이뱅크 등) 자동 판별
       if (depAmt === 0 && witAmt === 0 && rawAmt !== '') {
         const signedAmt = parseSignedAmount(rawAmt);
         const absAmt = Math.abs(signedAmt);
