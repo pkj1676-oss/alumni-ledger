@@ -26,11 +26,12 @@ main{max-width:620px;margin:auto;padding:14px}.tab-page{display:none}.tab-page.a
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:#ffffff1c;border-radius:12px;padding:11px}.stat strong{display:block;font-size:17px;margin-top:4px}
+.stat small{display:block;font-size:10px;color:#bfdbfe;margin-top:3px}
 .section-title{font-size:16px;font-weight:750;margin:0 0 12px}.row{display:flex;justify-content:space-between;align-items:center;gap:9px}
 .tx-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}.tx-item:last-child{border:0}
 .tx-item.clickable{cursor:pointer;border-radius:10px;padding:12px 6px;margin:0 -6px}.tx-item.clickable:active{background:#F1F5F9}
 .tx-title{font-size:14px;font-weight:650;overflow-wrap:anywhere}.tx-sub{font-size:11px;color:var(--muted);margin-top:4px}.tx-amt{font-size:14px;font-weight:750;white-space:nowrap}.plus{color:var(--blue)}.minus{color:var(--red)}
-.pill{display:inline-block;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;white-space:nowrap}.paid{background:#ECFDF5;color:var(--green)}.unpaid{background:#FEF2F2;color:var(--red)}.partial{background:#FFFBEB;color:var(--amber)}.neutral{background:#F1F5F9;color:#475569}.new-tag{background:#DBEAFE;color:#1D4ED8}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;white-space:nowrap}.paid{background:#ECFDF5;color:var(--green)}.unpaid{background:#FEF2F2;color:var(--red)}.partial{background:#FFFBEB;color:var(--amber)}.neutral{background:#F1F5F9;color:#475569}.new-tag{background:#DBEAFE;color:#1D4ED8}.exp-tag{background:#FEE2E2;color:#B91C1C}
 .btn{width:100%;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:700;background:var(--blue);color:white;cursor:pointer}.btn.secondary{background:var(--blue-soft);color:var(--blue)}.btn.amber{background:#D97706;color:#fff}.btn.danger{background:#FEF2F2;color:var(--red);border:1px solid #FECACA}.btn:disabled{opacity:.55;cursor:not-allowed}
 .btn-sm{border:0;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;background:var(--blue-soft);color:var(--blue);cursor:pointer;white-space:nowrap}
 .btn-xs-del{border:1px solid #FECACA;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:700;background:#FEF2F2;color:var(--red);cursor:pointer;white-space:nowrap}
@@ -60,7 +61,7 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
 .balance-sync-box{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:11px 12px;border-radius:10px;font-size:12px;line-height:1.5;margin-bottom:10px}
 .balance-sync-box label{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:650;cursor:pointer}
 .balance-sync-box input[type="checkbox"]{width:18px;height:18px;margin:0;flex-shrink:0}
-.csv-list{max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:4px 10px;background:#F8FAFC;margin:10px 0}
+.csv-list{max-height:300px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:4px 10px;background:#F8FAFC;margin:8px 0 12px}
 .csv-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
 .csv-row:last-child{border:0}
 .csv-row input[type="checkbox"]{width:20px;height:20px;margin:0;flex-shrink:0}
@@ -92,7 +93,18 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
     <div class="label">현재 계비 잔액 (실제 통장 기준)</div>
     <div id="homeBalance" class="big">0원</div>
     <div id="homeOffsetSub" class="hero-sub" style="display:none;"></div>
-    <div class="grid2"><div class="stat"><div class="label">장부 누적 수입</div><strong id="homeIncome">0원</strong></div><div class="stat"><div class="label">장부 누적 지출</div><strong id="homeExpense">0원</strong></div></div>
+    <div class="grid2">
+      <div class="stat">
+        <div id="homeIncomeYearLabel" class="label">올해 수입</div>
+        <strong id="homeYearIncome">0원</strong>
+        <small id="homeTotalIncomeSub">전체 누적 0원</small>
+      </div>
+      <div class="stat">
+        <div id="homeExpenseYearLabel" class="label">올해 지출</div>
+        <strong id="homeYearExpense">0원</strong>
+        <small id="homeTotalExpenseSub">전체 누적 0원</small>
+      </div>
+    </div>
   </div>
   <div class="rule-banner">
     <b>회비·벌금 규칙:</b> 매월 50,000원 · <b>미납월마다 벌금 10,000원 각각 발생</b> (발생 횟수만큼 중복·누적, 완납 시 해제)
@@ -107,7 +119,7 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
 
 <section id="tab-tx" class="tab-page">
   <div class="card"><h2 class="section-title">거래내역 조회</h2>
-    <input id="txSearch" type="search" placeholder="거래 내용 검색 (예: 회비, 홍길동)">
+    <input id="txSearch" type="search" placeholder="거래 내용 검색 (예: 회비, 홍길동, 식대)">
     <div class="grid2">
       <select id="txFilter"><option value="all">전체 입출금</option><option value="deposit">입금만</option><option value="withdraw">출금만</option></select>
       <select id="txSort"><option value="newest">최신순</option><option value="oldest">과거순</option><option value="high">금액 높은 순</option><option value="low">금액 낮은 순</option></select>
@@ -133,7 +145,7 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
       <h2 class="section-title" style="margin:0;">개인별 납부 현황</h2>
       <span id="memberPeriodLabel" class="label">최근 3개월</span>
     </div>
-    <div class="hint" style="margin-top:6px;">미납월마다 벌금 <b>10,000원이 각각 발생하여 횟수만큼 누적</b>됩니다. (예: 2회 미납 시 20,000원, 3회 미납 시 30,000원)</div>
+    <div class="hint" style="margin-top:6px;">미납월마다 벌금 <b>10,000원이 각각 발생하여 횟수만큼 누적</b>됩니다.</div>
     <div id="memberChipBar" class="chip-bar"></div>
     <div id="memberList" class="empty">데이터를 불러오는 중입니다.</div>
   </div>
@@ -184,7 +196,7 @@ nav button.active{color:var(--blue)}nav .ico{font-size:19px}
       <h2 class="section-title" style="margin:0;">엑셀 / CSV 거래내역 업로드</h2>
       <button type="button" id="downloadSampleBtn" class="btn-sm">샘플 양식 받기</button>
     </div>
-    <p class="hint">은행에서 받은 <b>엑셀(.xlsx, .xls) 또는 CSV</b> 파일을 올리면 날짜·입금자명·입금액과 <b>최종 통장잔액</b>을 자동 추출합니다. 카페·식당 등 상호명은 자동 제외됩니다.</p>
+    <p class="hint">은행에서 받은 <b>엑셀(.xlsx, .xls) 또는 CSV</b> 파일을 올리면 날짜·입금(회비)·<b>출금(지출)</b>·최종 통장잔액을 자동 추출합니다. 카페·식당·마트 등 상호명은 계원 이름에서 자동 제외됩니다.</p>
     <input id="csvFile" type="file">
     <div id="csvPreview" class="empty">선택된 파일이 없습니다.</div>
   </div>
@@ -274,8 +286,20 @@ const FALLBACK_TREASURER_PIN = '198200';
 const STORAGE_PIN_KEY = 'alumni_ledger_pin_ok';
 const STORAGE_OFFSET_KEY = 'alumni_balance_offset_local';
 
-// 상호명·시스템 입금 등 계원이 아닌 항목 자동 제외 키워드
-const EXCLUDED_NAME_KEYWORDS = ['이자','세금','수수료','환불','캐시백','엔제리너','뜨랑닭','스타벅스','이디야','투썸','메가','컴포즈','카페','커피','치킨','피자','식당','갈비','국밥','횟집','마트','편의점','주유','택시','노래','당구','골프','펜션','호텔','모텔'];
+// 상호명·시스템 입금 등 계원이 아닌 항목 자동 제외 키워드 (대폭 강화)
+const EXCLUDED_NAME_KEYWORDS = [
+  '이자','세금','수수료','환불','캐시백','할인','포인트','적립','충전','결제','카드','승인','취소','매입','정산',
+  '엔제리너','뜨랑닭','스타벅스','이디야','투썸','메가','컴포즈','빽다방','할리스','파스쿠찌','폴바셋',
+  '카페','커피','디저트','베이커리','빵집','파리바게','뚜레쥬르','던킨','설빙',
+  '치킨','피자','햄버거','맥도날드','롯데리아','버거킹','맘스터치','족발','보쌈','곱창','막창','삼겹',
+  '식당','갈비','국밥','횟집','초밥','스시','라멘','짜장','짬뽕','중국집','분식','김밥','떡볶이','한우','고기','구이','찌개','냉면','칼국수','국수','밀면','돼지','소고기','닭갈비','찜닭','아구','해물','조개','장어','오리','포차','주점','호프','맥주','소주','이자카야','와인','바','펍','술집','반점','회관','가든','본가','명가','식육','정육',
+  '마트','이마트','홈플러스','롯데마트','코스트코','트레이더스','다이소','올리브영','편의점','세븐일레븐','지에스','씨유','미니스톱','슈퍼','시장','상회','상사','유통','물산','농협','축협','수협','신협','새마을','국민','신한','하나','우리','부산','대구','경남','기업','카카오뱅크','토스뱅크','케이뱅크','은행','증권','보험',
+  '주유','에스오일','오일뱅크','칼텍스','택시','카카오택시','버스','지하철','코레일','철도','항공','주차','하이패스','대리',
+  '노래','코인','당구','볼링','스크린','골프','피씨','피시','만화','영화','롯데시네마','메가박스','cgv',
+  '펜션','호텔','모텔','리조트','숙박','야놀자','여기어때','여행','투어','렌트',
+  '병원','의원','치과','한의원','약국','안경','미용','헤어','네일','사우나','찜질','목욕','세탁','클리닝','꽃집','플라워','화환','문구','서점','학원',
+  '주식','주식회사','㈜','(주)','유한','corp','inc','co.','ltd','페이','네이버페이','카카오페이','토스','쿠팡','배민','배달','요기요'
+];
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   global: { headers: { apikey: SUPABASE_ANON_KEY } }
@@ -284,6 +308,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 let members = [], ledger = [], dues = [];
 let balanceOffset = Number(localStorage.getItem(STORAGE_OFFSET_KEY) || 0);
 let parsedCsvDeposits = [];
+let parsedCsvWithdraws = [];
 let detectedBankBalance = null;
 let selectedMemberId = 'all';
 let isTreasurerMode = sessionStorage.getItem('alumni_treasurer_mode') === 'true';
@@ -616,11 +641,22 @@ async function loadAllData(){
 }
 
 function renderAll(){
+  const currentYear = new Date().getFullYear();
+  const yearPrefix = String(currentYear) + '-';
+
   const { income, expense, net } = getLedgerNet();
+  const yearIncome = ledger.filter(t => t.tx_type === 'deposit' && String(t.tx_date || '').startsWith(yearPrefix)).reduce((s, t) => s + Number(t.amount || 0), 0);
+  const yearExpense = ledger.filter(t => t.tx_type === 'withdraw' && String(t.tx_date || '').startsWith(yearPrefix)).reduce((s, t) => s + Number(t.amount || 0), 0);
+
   const totalBalance = net + balanceOffset;
   $('homeBalance').textContent = won(totalBalance);
-  $('homeIncome').textContent = won(income);
-  $('homeExpense').textContent = won(expense);
+  $('homeIncomeYearLabel').textContent = `${currentYear}년 수입`;
+  $('homeExpenseYearLabel').textContent = `${currentYear}년 지출`;
+  $('homeYearIncome').textContent = won(yearIncome);
+  $('homeYearExpense').textContent = won(yearExpense);
+  $('homeTotalIncomeSub').textContent = `전체 누적 ${won(income)}`;
+  $('homeTotalExpenseSub').textContent = `전체 누적 ${won(expense)}`;
+
   if (balanceOffset !== 0) {
     $('homeOffsetSub').style.display = 'block';
     $('homeOffsetSub').textContent = `이전 이월·보정액 ${balanceOffset > 0 ? '+' : ''}${won(balanceOffset)} 포함`;
@@ -632,13 +668,12 @@ function renderAll(){
   }
 
   $('homeMemberMeta').textContent=`${members.length}명 · 월 ${MONTHLY_DUES.toLocaleString('ko-KR')}원`;
-  $('homeRecentTx').innerHTML=ledger.slice(0,5).map(txHtml).join('')||'<div class="empty">아직 등록된 공개 거래가 없습니다.</div>';
+  $('homeRecentTx').innerHTML=ledger.slice(0,6).map(txHtml).join('')||'<div class="empty">아직 등록된 공개 거래가 없습니다.</div>';
 
   const memberOptions = members.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${m.role==='treasurer'?' (총무)':''}</option>`).join('');
   $('payMember').innerHTML = memberOptions;
   $('fineMember').innerHTML = memberOptions;
 
-  const currentYear=new Date().getFullYear();
   const prevSelectedYear = $('statsYear').value;
   $('statsYear').innerHTML=Array.from({length:5},(_,i)=>currentYear-2+i)
     .map(y=>`<option value="${y}" ${String(y)===(prevSelectedYear||String(currentYear))?'selected':''}>${y}년</option>`).join('');
@@ -964,11 +999,24 @@ function pickField(row, candidates) {
   return '';
 }
 
+// 가게 상호명 필터 강화: 키워드 포함 또는 긴 비-이름 패턴 제외
+function isLikelyStoreName(rawName) {
+  const lower = String(rawName || '').trim().toLowerCase();
+  if (!lower) return true;
+  if (EXCLUDED_NAME_KEYWORDS.some(kw => lower.includes(kw.toLowerCase()))) return true;
+  // 숫자나 특수문자만으로 시작하면 제외
+  if (/^[0-9\*\(\)\[\]\-_]/.test(lower)) return true;
+  // 한글 외 영문 상호명(예: CU, GS25 등)으로 시작하면 제외
+  if (/^[a-zA-Z]/.test(lower)) return true;
+  return false;
+}
+
 function extractMemberName(rawName) {
   if (!rawName) return null;
   const trimmed = String(rawName).trim();
-  if (EXCLUDED_NAME_KEYWORDS.some(kw => trimmed.includes(kw))) return null;
-  const match = trimmed.match(/^([가-힣]{2,4})/);
+  if (isLikelyStoreName(trimmed)) return null;
+  // "홍길동", "홍길동(11월)", "홍길동 12월회비" 형태만 추출
+  const match = trimmed.match(/^([가-힣]{2,4})(?:\s|\(|\[|회비|계비|벌금|\d|$)/);
   return match ? match[1] : null;
 }
 
@@ -1062,18 +1110,20 @@ function selectCsvByMonths(months) {
   const cutoff = new Date(now.getFullYear(), now.getMonth() - months, 1);
   const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-01`;
   let cnt = 0;
-  document.querySelectorAll('.csv-dep-chk').forEach(chk => {
-    const item = parsedCsvDeposits[Number(chk.dataset.index)];
+  document.querySelectorAll('.csv-dep-chk, .csv-wit-chk').forEach(chk => {
+    const isWit = chk.classList.contains('csv-wit-chk');
+    const item = isWit ? parsedCsvWithdraws[Number(chk.dataset.index)] : parsedCsvDeposits[Number(chk.dataset.index)];
     const check = item && !item.isDuplicate && item.date >= cutoffStr;
     chk.checked = check;
     if (check) cnt++;
   });
-  toast(`최근 ${months}개월 입금 ${cnt}건이 선택되었습니다.`);
+  toast(`최근 ${months}개월 내역 ${cnt}건이 선택되었습니다.`);
 }
 
 $('csvFile').addEventListener('change', async event => {
   const file = event.target.files?.[0];
   parsedCsvDeposits = [];
+  parsedCsvWithdraws = [];
   detectedBankBalance = null;
   if (!file) { $('csvPreview').textContent = '선택된 파일이 없습니다.'; return; }
 
@@ -1087,8 +1137,8 @@ $('csvFile').addEventListener('change', async event => {
     const rows = await parseUploadedFile(file);
     const existingNames = new Set(members.map(m => String(m.name).trim()));
     const newMemberSet = new Set();
-    const monthlyWithdrawMap = {};
     const balanceRows = [];
+    let skippedStoreCount = 0;
 
     rows.forEach((r, idx) => {
       const rawDate = pickField(r, DATE_KEYS);
@@ -1096,7 +1146,7 @@ $('csvFile').addEventListener('change', async event => {
       const depAmt = Number(String(pickField(r, DEP_KEYS) || '0').replace(/[^0-9]/g, ''));
       const witAmt = Number(String(pickField(r, WIT_KEYS) || '0').replace(/[^0-9]/g, ''));
       const rawBal = String(pickField(r, BAL_KEYS) ?? '').trim();
-      const rawWho = String(pickField(r, WHO_KEYS) || '');
+      const rawWho = String(pickField(r, WHO_KEYS) || '').trim();
 
       if (dateStr && rawBal !== '' && /\d/.test(rawBal)) {
         const balNum = Number(rawBal.replace(/[^0-9\-]/g, ''));
@@ -1117,14 +1167,20 @@ $('csvFile').addEventListener('change', async event => {
             String(t.title || '').includes(name)
           );
           parsedCsvDeposits.push({ idx, date: dateStr, name, rawName: rawWho, amount: depAmt, isNewMember, isDuplicate });
+        } else if (rawWho) {
+          skippedStoreCount++;
         }
       }
 
       if (witAmt > 0 && dateStr) {
-        const ym = dateStr.slice(0, 7);
-        if (!monthlyWithdrawMap[ym]) monthlyWithdrawMap[ym] = { sum: 0, count: 0 };
-        monthlyWithdrawMap[ym].sum += witAmt;
-        monthlyWithdrawMap[ym].count += 1;
+        const title = rawWho || '계비 지출';
+        const isDuplicate = ledger.some(t =>
+          t.tx_type === 'withdraw' &&
+          String(t.tx_date).slice(0,10) === dateStr &&
+          Number(t.amount) === witAmt &&
+          String(t.title || '').includes(title.slice(0, 8))
+        );
+        parsedCsvWithdraws.push({ idx, date: dateStr, title, amount: witAmt, isDuplicate });
       }
     });
 
@@ -1137,7 +1193,6 @@ $('csvFile').addEventListener('change', async event => {
     }
 
     const newMembersArr = Array.from(newMemberSet);
-    const withdrawMonths = Object.keys(monthlyWithdrawMap).sort().reverse();
 
     const depositRowsHtml = parsedCsvDeposits.map((d, i) => `
       <label class="csv-row">
@@ -1154,6 +1209,21 @@ $('csvFile').addEventListener('change', async event => {
       </label>
     `).join('');
 
+    const withdrawRowsHtml = parsedCsvWithdraws.map((w, i) => `
+      <label class="csv-row">
+        <input type="checkbox" class="csv-wit-chk" data-index="${i}" ${w.isDuplicate ? '' : 'checked'}>
+        <div class="csv-info">
+          <div>
+            <b>${escapeHtml(w.title)}</b>
+            <span class="pill exp-tag">출금(지출)</span>
+            ${w.isDuplicate ? '<span class="pill neutral">중복 의심</span>' : ''}
+          </div>
+          <div class="tx-sub">${escapeHtml(w.date)}</div>
+        </div>
+        <div class="tx-amt minus">−${won(w.amount)}</div>
+      </label>
+    `).join('');
+
     const balanceSyncHtml = detectedBankBalance ? `
       <div class="balance-sync-box">
         <div class="row">
@@ -1164,35 +1234,24 @@ $('csvFile').addEventListener('change', async event => {
           <input type="checkbox" id="csvSyncBalanceChk" checked>
           <span>반영 시 장부 총 계비 잔액을 위 통장잔액(${won(detectedBankBalance.amount)})에 자동 맞추기</span>
         </label>
-        <button type="button" id="csvBalanceOnlyBtn" class="btn secondary" style="margin-top:8px;padding:10px;font-size:13px;">입금 추가 없이 통장잔액만 지금 바로 맞추기</button>
-      </div>
-    ` : '';
-
-    const withdrawSummaryHtml = withdrawMonths.length ? `
-      <div style="margin-top:12px;">
-        <div class="label" style="font-weight:700;margin-bottom:6px;">파일 내 월단위 지출 요약 (참고용)</div>
-        ${withdrawMonths.map(ym => `
-          <div class="month-exp-box">
-            <div class="row"><span>${ym} 지출 (${monthlyWithdrawMap[ym].count}건)</span><strong class="minus">−${won(monthlyWithdrawMap[ym].sum)}</strong></div>
-          </div>
-        `).join('')}
+        <button type="button" id="csvBalanceOnlyBtn" class="btn secondary" style="margin-top:8px;padding:10px;font-size:13px;">입출금 추가 없이 통장잔액만 지금 바로 맞추기</button>
       </div>
     ` : '';
 
     $('csvPreview').innerHTML = `
-      <div class="hint"><b>${escapeHtml(file.name)}</b> · 전체 ${rows.length}행 중 입금 ${parsedCsvDeposits.length}건 감지</div>
+      <div class="hint"><b>${escapeHtml(file.name)}</b> · 입금 ${parsedCsvDeposits.length}건 / 출금(지출) ${parsedCsvWithdraws.length}건 감지${skippedStoreCount > 0 ? ` · 상호명 등 ${skippedStoreCount}건 자동 제외` : ''}</div>
       ${balanceSyncHtml}
       ${newMembersArr.length ? `<div class="notice" style="margin-bottom:8px;"><b>자동 등록될 신규 계원 (${newMembersArr.length}명):</b> ${escapeHtml(newMembersArr.join(', '))}</div>` : ''}
-      ${parsedCsvDeposits.length ? `
+      ${(parsedCsvDeposits.length || parsedCsvWithdraws.length) ? `
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-          <button type="button" id="csvSelect3mBtn" class="btn-sm">최근 3개월만 선택</button>
-          <button type="button" id="csvSelect1yBtn" class="btn-sm">최근 1년만 선택</button>
+          <button type="button" id="csvSelect3mBtn" class="btn-sm">최근 3개월만</button>
+          <button type="button" id="csvSelect1yBtn" class="btn-sm">최근 1년만</button>
           <button type="button" id="csvToggleAllBtn" class="btn-sm">전체 선택/해제</button>
         </div>
-        <div class="csv-list">${depositRowsHtml}</div>
-        <button type="button" id="csvApplyBtn" class="btn">선택한 입금 DB 반영 (계원 자동등록 + 정산)</button>
-      ` : '<div class="empty">추출된 계원 입금 내역이 없습니다. 날짜·입금자명·입금액 열이 있는지 확인해 주세요.</div>'}
-      ${withdrawSummaryHtml}
+      ` : ''}
+      ${parsedCsvDeposits.length ? `<div class="label" style="font-weight:700;margin-top:4px;">계원 입금 내역 (${parsedCsvDeposits.length}건)</div><div class="csv-list">${depositRowsHtml}</div>` : ''}
+      ${parsedCsvWithdraws.length ? `<div class="label" style="font-weight:700;margin-top:4px;">출금 / 지출 내역 (${parsedCsvWithdraws.length}건)</div><div class="csv-list">${withdrawRowsHtml}</div>` : ''}
+      ${(parsedCsvDeposits.length || parsedCsvWithdraws.length) ? `<button type="button" id="csvApplyBtn" class="btn">선택한 입금·출금 DB 반영</button>` : '<div class="empty">추출된 입출금 내역이 없습니다.</div>'}
     `;
 
     const balOnlyBtn = $('csvBalanceOnlyBtn');
@@ -1214,7 +1273,7 @@ $('csvFile').addEventListener('change', async event => {
     if ($('csvSelect1yBtn')) $('csvSelect1yBtn').addEventListener('click', () => selectCsvByMonths(12));
     if ($('csvToggleAllBtn')) {
       $('csvToggleAllBtn').addEventListener('click', () => {
-        const chks = document.querySelectorAll('.csv-dep-chk');
+        const chks = document.querySelectorAll('.csv-dep-chk, .csv-wit-chk');
         const allChecked = Array.from(chks).every(c => c.checked);
         chks.forEach(c => { c.checked = !allChecked; });
       });
@@ -1229,42 +1288,38 @@ $('csvFile').addEventListener('change', async event => {
 });
 
 async function applyCsvToSupabase() {
-  const checkedBoxes = Array.from(document.querySelectorAll('.csv-dep-chk:checked'));
+  const checkedDepBoxes = Array.from(document.querySelectorAll('.csv-dep-chk:checked'));
+  const checkedWitBoxes = Array.from(document.querySelectorAll('.csv-wit-chk:checked'));
   const shouldSyncBalance = Boolean(detectedBankBalance && $('csvSyncBalanceChk')?.checked);
 
-  if (checkedBoxes.length === 0 && !shouldSyncBalance) {
-    toast('반영할 입금 내역을 1건 이상 선택해 주세요.');
+  if (checkedDepBoxes.length === 0 && checkedWitBoxes.length === 0 && !shouldSyncBalance) {
+    toast('반영할 입금 또는 출금 내역을 1건 이상 선택해 주세요.');
     return;
   }
 
-  const selected = checkedBoxes.map(c => parsedCsvDeposits[Number(c.dataset.index)]);
-  selected.sort((a, b) => a.date.localeCompare(b.date));
+  const selDeposits = checkedDepBoxes.map(c => parsedCsvDeposits[Number(c.dataset.index)]).sort((a,b) => a.date.localeCompare(b.date));
+  const selWithdraws = checkedWitBoxes.map(c => parsedCsvWithdraws[Number(c.dataset.index)]).sort((a,b) => a.date.localeCompare(b.date));
 
   const syncMsg = shouldSyncBalance ? `\n+ 총 계비 잔액을 통장잔액(${won(detectedBankBalance.amount)})에 자동 맞춤` : '';
   const ok = await showModal({
     title: 'DB 일괄 반영',
-    message: `선택한 ${selected.length}건의 입금을 DB에 반영할까요?${syncMsg}`
+    message: `입금 ${selDeposits.length}건 + 출금(지출) ${selWithdraws.length}건을 DB에 반영할까요?${syncMsg}`
   });
   if (!ok) return;
 
   const btn = $('csvApplyBtn');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = `DB 반영 중... 0 / ${selected.length}건`;
-  }
+  if (btn) { btn.disabled = true; btn.textContent = 'DB 반영 중...'; }
 
   const nameToId = new Map(members.map(m => [String(m.name).trim(), Number(m.id)]));
-  let successCount = 0;
-  let newMemberCount = 0;
+  let depOk = 0, witOk = 0, newMemberCount = 0;
   const errors = [];
 
   try {
-    for (let i = 0; i < selected.length; i++) {
-      const item = selected[i];
-      if (btn) btn.textContent = `DB 반영 중... ${i + 1} / ${selected.length}건`;
-
+    // 1. 입금 반영
+    for (let i = 0; i < selDeposits.length; i++) {
+      const item = selDeposits[i];
+      if (btn) btn.textContent = `입금 반영 중... ${i + 1} / ${selDeposits.length}건`;
       let memberId = nameToId.get(item.name);
-
       if (!memberId) {
         const { data: newId, error: regErr } = await supabaseClient.rpc('register_member_auto', { p_name: item.name });
         if (regErr || !newId) {
@@ -1275,19 +1330,40 @@ async function applyCsvToSupabase() {
         nameToId.set(item.name, memberId);
         newMemberCount++;
       }
-
       const { error: payErr } = await supabaseClient.rpc('apply_dues_payment', {
         p_member_id: memberId,
         p_amount: item.amount,
         p_tx_date: item.date,
         p_title: `${item.name} 회비 입금`
       });
+      if (payErr) errors.push(`${item.date} ${item.name} 입금 실패: ${payErr.message}`);
+      else depOk++;
+    }
 
-      if (payErr) {
-        errors.push(`${item.date} ${item.name} 정산 실패: ${payErr.message}`);
-      } else {
-        successCount++;
+    // 2. 출금(지출) 반영
+    for (let i = 0; i < selWithdraws.length; i++) {
+      const item = selWithdraws[i];
+      if (btn) btn.textContent = `출금 반영 중... ${i + 1} / ${selWithdraws.length}건`;
+      let err = null;
+      const rpcRes = await supabaseClient.rpc('add_expense_tx', {
+        p_amount: item.amount,
+        p_tx_date: item.date,
+        p_title: item.title
+      });
+      if (rpcRes.error) {
+        // RPC가 없을 경우 ledger 테이블 직접 insert 시도
+        const insRes = await supabaseClient.from('ledger').insert([{
+          tx_type: 'withdraw',
+          category: 'expense',
+          amount: item.amount,
+          tx_date: item.date,
+          title: item.title,
+          is_public: true
+        }]);
+        err = insRes.error;
       }
+      if (err) errors.push(`${item.date} ${item.title} 출금 실패: ${err.message}`);
+      else witOk++;
     }
 
     await loadAllData();
@@ -1297,21 +1373,21 @@ async function applyCsvToSupabase() {
       const dbSaved = await saveBalanceToMatchTarget(detectedBankBalance.amount);
       balanceMsg = dbSaved
         ? ` · 통장잔액(${won(detectedBankBalance.amount)}) 맞춤 완료`
-        : ` · 통장잔액 맞춤(추가 SQL 실행 시 모든 기기 영구 저장)`;
+        : ` · 통장잔액 맞춤(추가 SQL 실행 시 영구 저장)`;
     }
 
     if (errors.length === 0) {
-      toast(`완료! 입금 ${successCount}건 정산${balanceMsg}`);
-      $('csvPreview').innerHTML = `<div class="notice" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;"><b>DB 반영 완료:</b> 입금 ${successCount}건 영구 저장 (신규 계원 ${newMemberCount}명 등록)${escapeHtml(balanceMsg)}</div>`;
+      toast(`완료! 입금 ${depOk}건 · 출금 ${witOk}건 반영${balanceMsg}`);
+      $('csvPreview').innerHTML = `<div class="notice" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;"><b>DB 반영 완료:</b> 입금 ${depOk}건, 출금 ${witOk}건 영구 저장 (신규 계원 ${newMemberCount}명)${escapeHtml(balanceMsg)}</div>`;
       $('csvFile').value = '';
     } else {
-      toast(`일부 오류 발생 (성공 ${successCount}건 / 실패 ${errors.length}건)`);
+      toast(`일부 오류 발생 (입금 ${depOk}건 / 출금 ${witOk}건 / 실패 ${errors.length}건)`);
       await showModal({ title: '일부 항목 오류', message: errors.slice(0, 5).join('\n'), mode: 'alert' });
     }
   } finally {
     if ($('csvApplyBtn')) {
       $('csvApplyBtn').disabled = false;
-      $('csvApplyBtn').textContent = '선택한 입금 DB 반영 (계원 자동등록 + 정산)';
+      $('csvApplyBtn').textContent = '선택한 입금·출금 DB 반영';
     }
   }
 }
