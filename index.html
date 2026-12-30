@@ -311,7 +311,6 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 });
 
 let members = [], ledger = [], dues = [];
-let ledgerSourceNote = '';
 let balanceOffset = Number(safeStorageGet('local', STORAGE_OFFSET_KEY) || 0);
 let parsedCsvDeposits = [];
 let parsedCsvWithdraws = [];
@@ -567,7 +566,7 @@ async function submitManualBalanceSync() {
     if (dbSaved) {
       toast(`총 계비 잔액이 ${won(val)}으로 맞춰졌습니다.`);
     } else {
-      toast('현재 기기에 적용됨 (모든 기기 영구 저장은 추가 SQL을 실행해 주세요.)');
+      toast('현재 기기에 적용됨 (모든 기기 영구 저장은 Supabase 설정을 확인해 주세요.)');
     }
   } finally {
     $('saveManualBalanceBtn').disabled = false;
@@ -640,23 +639,6 @@ async function loadAllData(){
     members=mRes.data||[];
     ledger=lRes.data||[];
     dues=dRes.data||[];
-    ledgerSourceNote='';
-
-    // ledger_public 뷰가 출금(지출)을 걸러내고 있을 경우 ledger 원본 테이블에서 출금만 안전하게 보완 조회
-    if (!ledger.some(t => getTxKind(t) === 'withdraw')) {
-      try {
-        const rawRes = await supabaseClient.from('ledger').select('*').order('tx_date',{ascending:false}).order('id',{ascending:false});
-        if (!rawRes.error && Array.isArray(rawRes.data)) {
-          const rawWithdraws = rawRes.data.filter(t => getTxKind(t) === 'withdraw');
-          if (rawWithdraws.length > 0) {
-            const existIds = new Set(ledger.map(t => String(t.id)));
-            rawWithdraws.forEach(w => { if (!existIds.has(String(w.id))) ledger.push(w); });
-            ledger.sort((a,b) => String(b.tx_date||'').localeCompare(String(a.tx_date||'')) || Number(b.id||0) - Number(a.id||0));
-            ledgerSourceNote = '원본 출금 자동 보완됨';
-          }
-        }
-      } catch (e) {}
-    }
 
     if (!offRes.error && offRes.data !== null && offRes.data !== undefined) {
       balanceOffset = Number(offRes.data || 0);
@@ -731,12 +713,12 @@ function renderTxList(){
   const totalDep=ledger.filter(t=>getTxKind(t)==='deposit').length;
   const totalWit=ledger.filter(t=>getTxKind(t)==='withdraw').length;
   if($('txCountSummary')){
-    $('txCountSummary').textContent=`불러온 내역: 전체 ${ledger.length}건 (입금 ${totalDep}건 · 출금 ${totalWit}건)${ledgerSourceNote?` · ${ledgerSourceNote}`:''}`;
+    $('txCountSummary').textContent=`불러온 내역: 전체 ${ledger.length}건 (입금 ${totalDep}건 · 출금 ${totalWit}건)`;
   }
   if($('txWithdrawNotice')){
     if(ledger.length>0 && totalWit===0){
       $('txWithdrawNotice').style.display='block';
-      $('txWithdrawNotice').innerHTML='<b>출금(지출) 내역이 현재 0건으로 조회됩니다.</b><br>① DB에 아직 출금이 저장되지 않았거나, ② <code>ledger_public</code> 뷰가 출금을 숨기고 있을 수 있습니다.<br><b>설정 탭</b>에서 CSV를 다시 올리시거나, <code>db_check_query.md</code> 진단 SQL 결과를 확인해 주세요.';
+      $('txWithdrawNotice').innerHTML='<b>현재 DB(<code>ledger_public</code>)에 출금(지출) 내역이 0건입니다.</b><br>① Supabase에서 수정된 <code>add_expense_tx</code> SQL을 실행한 뒤, ② <b>설정 탭</b>에서 통장 CSV를 올려 <b>출금만 선택</b> → <b>DB 반영</b>을 눌러 주세요.';
     }else{
       $('txWithdrawNotice').style.display='none';
     }
@@ -1166,6 +1148,18 @@ function downloadSampleCsv() {
   URL.revokeObjectURL(url);
 }
 
+function selectCsvWithdrawOnly() {
+  let cnt = 0;
+  document.querySelectorAll('.csv-dep-chk').forEach(chk => { chk.checked = false; });
+  document.querySelectorAll('.csv-wit-chk').forEach(chk => {
+    const item = parsedCsvWithdraws[Number(chk.dataset.index)];
+    const check = Boolean(item && !item.isDuplicate);
+    chk.checked = check;
+    if (check) cnt++;
+  });
+  toast(`출금(지출) 내역 ${cnt}건만 선택되었습니다.`);
+}
+
 function selectCsvByMonths(months) {
   const now = new Date();
   const cutoff = new Date(now.getFullYear(), now.getMonth() - months, 1);
@@ -1257,7 +1251,7 @@ $('csvFile').addEventListener('change', async event => {
           getTxKind(t) === 'withdraw' &&
           String(t.tx_date).slice(0,10) === dateStr &&
           getTxAmount(t) === witAmt &&
-          String(t.title || '').includes(title.slice(0, 8))
+          String(t.title || '').trim() === title
         );
         parsedCsvWithdraws.push({ idx, date: dateStr, title, amount: witAmt, isDuplicate });
       }
@@ -1323,6 +1317,7 @@ $('csvFile').addEventListener('change', async event => {
       ${newMembersArr.length ? `<div class="notice" style="margin-bottom:8px;"><b>자동 등록될 신규 계원 (${newMembersArr.length}명):</b> ${escapeHtml(newMembersArr.join(', '))}</div>` : ''}
       ${(parsedCsvDeposits.length || parsedCsvWithdraws.length) ? `
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          ${parsedCsvWithdraws.length ? `<button type="button" id="csvSelectWitOnlyBtn" class="btn-sm" style="background:#FEE2E2;color:#B91C1C;">출금만 선택</button>` : ''}
           <button type="button" id="csvSelect3mBtn" class="btn-sm">최근 3개월만</button>
           <button type="button" id="csvSelect1yBtn" class="btn-sm">최근 1년만</button>
           <button type="button" id="csvToggleAllBtn" class="btn-sm">전체 선택/해제</button>
@@ -1344,10 +1339,11 @@ $('csvFile').addEventListener('change', async event => {
         balOnlyBtn.disabled = true;
         const dbSaved = await saveBalanceToMatchTarget(detectedBankBalance.amount);
         balOnlyBtn.disabled = false;
-        toast(dbSaved ? `총 계비 잔액이 ${won(detectedBankBalance.amount)}으로 맞춰졌습니다.` : '현재 기기에 적용됨 (영구 저장은 추가 SQL을 실행해 주세요.)');
+        toast(dbSaved ? `총 계비 잔액이 ${won(detectedBankBalance.amount)}으로 맞춰졌습니다.` : '현재 기기에 적용됨 (Supabase 설정을 확인해 주세요.)');
       });
     }
 
+    if ($('csvSelectWitOnlyBtn')) $('csvSelectWitOnlyBtn').addEventListener('click', selectCsvWithdrawOnly);
     if ($('csvSelect3mBtn')) $('csvSelect3mBtn').addEventListener('click', () => selectCsvByMonths(3));
     if ($('csvSelect1yBtn')) $('csvSelect1yBtn').addEventListener('click', () => selectCsvByMonths(12));
     if ($('csvToggleAllBtn')) {
@@ -1421,24 +1417,12 @@ async function applyCsvToSupabase() {
     for (let i = 0; i < selWithdraws.length; i++) {
       const item = selWithdraws[i];
       if (btn) btn.textContent = `출금 반영 중... ${i + 1} / ${selWithdraws.length}건`;
-      let err = null;
-      const rpcRes = await supabaseClient.rpc('add_expense_tx', {
-        p_amount: item.amount,
+      const { error: rpcErr } = await supabaseClient.rpc('add_expense_tx', {
+        p_amount: Math.round(item.amount),
         p_tx_date: item.date,
         p_title: item.title
       });
-      if (rpcRes.error) {
-        const insRes = await supabaseClient.from('ledger').insert([{
-          tx_type: 'withdraw',
-          category: 'expense',
-          amount: item.amount,
-          tx_date: item.date,
-          title: item.title,
-          is_public: true
-        }]);
-        err = insRes.error;
-      }
-      if (err) errors.push(`${item.date} ${item.title} 출금 실패: ${err.message}`);
+      if (rpcErr) errors.push(`${item.date} ${item.title} 출금 실패: ${rpcErr.message}`);
       else witOk++;
     }
 
@@ -1449,7 +1433,7 @@ async function applyCsvToSupabase() {
       const dbSaved = await saveBalanceToMatchTarget(detectedBankBalance.amount);
       balanceMsg = dbSaved
         ? ` · 통장잔액(${won(detectedBankBalance.amount)}) 맞춤 완료`
-        : ` · 통장잔액 맞춤(추가 SQL 실행 시 영구 저장)`;
+        : ` · 통장잔액 맞춤(현재 기기에만 적용)`;
     }
 
     if (errors.length === 0) {
