@@ -167,6 +167,9 @@ const LATE_FINE_AMOUNT = 10000;
 const FALLBACK_ACCESS_PIN = '1982';
 const STORAGE_PIN_KEY = 'alumni_viewer_pin_ok';
 
+function safeStorageGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function safeStorageSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   global: { headers: { apikey: SUPABASE_ANON_KEY } }
 });
@@ -221,7 +224,7 @@ async function verifyPinWithDb(inputPin) {
   const input = $('pinInput');
   const btn = $('pinSubmitBtn');
   const err = $('pinError');
-  if (localStorage.getItem(STORAGE_PIN_KEY) === 'true') overlay.style.display = 'none';
+  if (safeStorageGet(STORAGE_PIN_KEY) === 'true') overlay.style.display = 'none';
 
   async function checkPin() {
     const val = input.value.trim();
@@ -230,7 +233,7 @@ async function verifyPinWithDb(inputPin) {
     const ok = await verifyPinWithDb(val);
     btn.disabled = false; btn.textContent = '입장하기';
     if (ok) {
-      localStorage.setItem(STORAGE_PIN_KEY, 'true');
+      safeStorageSet(STORAGE_PIN_KEY, 'true');
       overlay.style.display = 'none';
       err.textContent = '';
     } else {
