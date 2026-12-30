@@ -172,7 +172,6 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 });
 
 let members = [], ledger = [], dues = [];
-let ledgerSourceNote = '';
 let balanceOffset = 0;
 let selectedMemberId = 'all';
 
@@ -287,7 +286,7 @@ async function loadAllData() {
       supabaseClient.from('members').select('*').order('id'),
       supabaseClient.from('ledger_public').select('*').order('tx_date',{ascending:false}).order('id',{ascending:false}),
       supabaseClient.from('dues_ledger').select('*').order('target_month'),
-      supabaseClient.rpc('get_balance_offset').then(r => r).catch(() => ({ data: null, error: true }))
+      supabaseClient.rpc('get_balance_offset').then(r => r, () => ({ data: null, error: true }))
     ]);
     if (mRes.error) throw mRes.error;
     if (lRes.error) throw lRes.error;
@@ -295,22 +294,6 @@ async function loadAllData() {
     members = mRes.data || [];
     ledger = lRes.data || [];
     dues = dRes.data || [];
-    ledgerSourceNote = '';
-
-    if (!ledger.some(t => getTxKind(t) === 'withdraw')) {
-      try {
-        const rawRes = await supabaseClient.from('ledger').select('*').order('tx_date',{ascending:false}).order('id',{ascending:false});
-        if (!rawRes.error && Array.isArray(rawRes.data)) {
-          const rawWithdraws = rawRes.data.filter(t => getTxKind(t) === 'withdraw');
-          if (rawWithdraws.length > 0) {
-            const existIds = new Set(ledger.map(t => String(t.id)));
-            rawWithdraws.forEach(w => { if (!existIds.has(String(w.id))) ledger.push(w); });
-            ledger.sort((a,b) => String(b.tx_date||'').localeCompare(String(a.tx_date||'')) || Number(b.id||0) - Number(a.id||0));
-            ledgerSourceNote = '원본 출금 자동 보완됨';
-          }
-        }
-      } catch (e) {}
-    }
 
     if (!offRes.error && offRes.data !== null && offRes.data !== undefined) {
       balanceOffset = Number(offRes.data || 0);
@@ -370,12 +353,12 @@ function renderTxList() {
   const totalDep = ledger.filter(t => getTxKind(t) === 'deposit').length;
   const totalWit = ledger.filter(t => getTxKind(t) === 'withdraw').length;
   if ($('txCountSummary')) {
-    $('txCountSummary').textContent = `불러온 내역: 전체 ${ledger.length}건 (입금 ${totalDep}건 · 출금 ${totalWit}건)${ledgerSourceNote?` · ${ledgerSourceNote}`:''}`;
+    $('txCountSummary').textContent = `불러온 내역: 전체 ${ledger.length}건 (입금 ${totalDep}건 · 출금 ${totalWit}건)`;
   }
   if ($('txWithdrawNotice')) {
     if (ledger.length > 0 && totalWit === 0) {
       $('txWithdrawNotice').style.display = 'block';
-      $('txWithdrawNotice').innerHTML = '<b>출금(지출) 내역이 아직 0건입니다.</b><br>총무님 앱에서 CSV의 출금 내역을 반영하거나, Supabase의 <code>ledger_public</code> 뷰 설정을 확인해 주세요.';
+      $('txWithdrawNotice').innerHTML = '<b>출금(지출) 내역이 아직 0건입니다.</b><br>총무님 앱에서 CSV의 출금(지출) 내역을 반영하면 여기에 자동으로 표시됩니다.';
     } else {
       $('txWithdrawNotice').style.display = 'none';
     }
